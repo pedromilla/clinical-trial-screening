@@ -3,7 +3,8 @@
 Actualizado: 2026-12-16. Para retomar: leer este archivo, `git log --oneline`, `git status` y `docs/DECISION_LOG.md`.
 
 ## Etapa actual
-Etapas 0–9 cerradas en local; DEC-021 (objeción del médico) implementada y DEC-022 (baseline) decidida. Solo falta la autorización para cualquier push.
+Etapas 0–9 cerradas y publicadas en GitHub (repositorio privado). Revisión contra el enunciado oficial: R1–R8 y CA1–CA7
+cumplidos; costo en el README, numeración oficial de CA2/CA3 (DEC-024) y demo de un error para el Build Day agregados.
 
 ## Etapas completadas
 | Etapa | Resultado | Commit |
@@ -16,11 +17,12 @@ Etapas 0–9 cerradas en local; DEC-021 (objeción del médico) implementada y D
 | 5 Evaluación | `VALIDATION_REPORT.md`, `reports/metrics_v1*.json`, sondas v1/v1.1 | `4cd0cdf` |
 | 6 App | 5 pantallas Streamlit verificadas en el navegador a 1440 px; mejoras de R4 | `4cd0cdf` |
 | 7–9 Calidad y docs | README (18 secciones), MODEL_CARD, DEMO_SCRIPT, REVIEW_LOG, R3 y R4 consolidadas | `4cd0cdf` |
-| DEC-021 | El médico puede objetar un `no_candidato`; etiqueta permanente «objetado por el médico»; migración del registro a esquema v1 | este hito |
+| DEC-021 | El médico puede objetar un `no_candidato`; etiqueta permanente «objetado por el médico»; migración del registro a esquema v1 | `a4ada4b` |
+| Enunciado oficial | Costo en el README, CA2/CA3 con numeración oficial, sonda O01 para la defensa | este hito |
 
 ## Decisiones relevantes
 DEC-001 arquitectura híbrida determinista · DEC-004 separación dev/test y congelamiento · DEC-013 métrica principal =
-descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato` · DEC-022 negación posterior solo como sensibilidad · DEC-023 README en español.
+descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato` · DEC-022 negación posterior solo como sensibilidad · DEC-023 README en español · DEC-024 numeración oficial de CA.
 
 ## Pruebas ejecutadas (última corrida)
 - `pytest`: 222 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad).
@@ -38,4 +40,5 @@ descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v
    se ven con el filtro «Estado del aviso = objetado».
 
 ## Próximo paso
-Si el usuario lo autoriza, publicar el repositorio (push) sin `data/`; luego, los pendientes 1–4 según prioridad.
+Ensayar la demo y la pregunta del Build Day (`DEMO_SCRIPT.md`); luego, los pendientes 1–4 según prioridad.
+Cualquier push requiere autorización explícita del usuario.

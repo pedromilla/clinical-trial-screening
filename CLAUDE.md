@@ -71,5 +71,6 @@ posible candidato, con evidencia textual literal. Apoya al médico; nunca decide
 - Hitos 1–4: auditoría, estrategia, motor v1 congelado (`c6bb0ad`), v1.1 tras R2 (`e4b0842`).
 - Hitos 5–9: evaluación (0/10 descartes vs 5/10 baseline), app de 5 pantallas, R3/R4, README y docs.
 - DEC-021: el médico puede objetar un `no_candidato`; etiqueta permanente «objetado por el médico».
-- DEC-022: negación posterior solo como análisis de sensibilidad. 222 pruebas en verde; push pendiente.
+- DEC-022 baseline solo como sensibilidad; DEC-024 CA2 = citas y CA3 = datos personales (enunciado oficial).
+- Revisado contra el enunciado oficial: 100 % de lo mínimo. 222 pruebas en verde; publicado en GitHub (privado).
 - Detalle vivo en `docs/PROJECT_STATE.md`; revisiones en `docs/REVIEW_LOG.md`.

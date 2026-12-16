@@ -25,7 +25,7 @@ candidato o registro de auditoría engañoso · **medio** = revisión innecesari
 | Estudio: solo el primer verbo; fecha de inicio tomada como término | R01, R02 | `posible_candidato` | alto | Corregido → `revisar` |
 | Doble negación; paciente y tercero; dosis «UI» sin fármaco | R03, R05, R07 | `posible_candidato` | alto | Corregido → `revisar` |
 | HbA1c en una unidad ajena aceptada | R12 | criterio `cumple` | medio | Corregido |
-| Texto protegido persistido en `assessments.json` | CA2 | Nota completa persistida | crítico | Corregido: minimización (DEC-018) |
+| Texto protegido persistido en `assessments.json` | CA3 | Nota completa persistida | crítico | Corregido: minimización (DEC-018) |
 | Nombre en minúscula tras «contacto:», «Dr. Soto», RUT con espacios, correo con «(arroba)» | R17–R20 | Dato personal persistido | crítico | Corregido |
 | Nombre de un pariente en minúscula sin disparador | — | — | medio | **Riesgo residual documentado**; mitigado porque solo se persisten citas validadas |
 | Telemetría de Streamlit activa | — | — | medio | Corregido (`gatherUsageStats = false`) |
@@ -68,3 +68,12 @@ O14 (dato personal, crítico) quedaron corregidas; O12 (revisión innecesaria, m
 - Altos: 9 hallazgos en R1–R4 y las sondas; todos corregidos.
 - Medios abiertos: 3 (criterios resueltos compactos, botón «Abrir ficha», nombre de pariente en minúscula). La objeción a `no_candidato` se cerró con DEC-021.
 - Bajos abiertos: 1 (manejo de un JSON corrupto en la app).
+
+## Revisión contra el enunciado oficial del desafío (2026-12-16)
+R1–R8, CA1–CA7 y los cuatro puntos de «Suma si…» se cumplen. Brechas encontradas y corregidas:
+
+| Hallazgo | Severidad | Estado |
+|---|---|---|
+| El README no informaba el costo, que el enunciado pide como entregable | alto | Corregido: sección «Tecnologías y costo» con $0 por nota y tiempos medidos |
+| CA2 y CA3 numerados al revés del enunciado y del paquete; el README afirmaba seguir el enunciado | medio | Corregido (DEC-024): código, pruebas y documentos con la numeración oficial |
+| La pregunta del Build Day (una nota donde el asistente se equivoca) no tenía demostración preparada | medio | Corregido: sonda O01 en `DEMO_SCRIPT.md` y `scripts/run_probes.py --show O01` |

@@ -1,4 +1,4 @@
-"""Privacy scanner for versioned artifacts and the app (complements CA2 in test_acceptance and the pipeline scan)."""
+"""Privacy scanner for versioned artifacts and the app (complements CA3 in test_acceptance and the pipeline scan)."""
 from __future__ import annotations
 
 import re

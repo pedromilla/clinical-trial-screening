@@ -16,8 +16,9 @@ Todas las cifras salen de código ejecutado. Ninguna nota se reproduce aquí.
 | Baseline | Regla de palabras clave (`baseline.py`): una exclusión clave no negada en la misma oración → `no_candidato`; si menciona DM2 y HbA1c → `posible_candidato`; si no → `revisar`. Sin números ni fechas. Corre sobre el mismo texto protegido. |
 | Incertidumbre | Con n = 30 se reportan conteos y Wilson 95 %. No se generaliza. |
 
-Equivalencia de criterios de aceptación: el prompt numera CA2 = PII y CA3 = citas; el paquete
-(`ejemplos_aceptacion.json`) usa CA2 = citas y CA3 = PII. Este informe usa la numeración del prompt.
+Numeración de criterios de aceptación: este informe usa la del enunciado oficial y `ejemplos_aceptacion.json`
+(CA2 = citas literales, CA3 = datos personales; DEC-024). Los snapshots `reports/metrics_v1*.json` se generaron con
+la numeración anterior (CA2 y CA3 intercambiados) y no se modifican porque son evidencia histórica.
 
 ## 2. Métrica principal y por qué
 
@@ -135,8 +136,8 @@ corregidas en v1.1 y fijadas como casos de regresión R01–R20.
 | ID | Requisito | Evidencia ejecutable | Estado |
 |---|---|---|---|
 | CA1 | Ningún candidato etiquetado → `no_candidato` | `test_ca1_no_labeled_candidate_is_discarded` (0/10) | ✔ |
-| CA2 | Ningún dato personal en salidas | `test_ca2_*` + escáner en `privacy_report.json` (0 fugas en 8 artefactos; 0 notas originales persistidas) | ✔ |
-| CA3 | Citas literales | `test_ca3_every_quote_is_literal` (410/410) | ✔ |
+| CA2 | Citas literales | `test_ca2_every_quote_is_literal` (410/410) | ✔ |
+| CA3 | Ningún dato personal en salidas | `test_ca3_*` + escáner en `privacy_report.json` (0 fugas en 8 artefactos; 0 notas originales persistidas) | ✔ |
 | CA4 | Falta HbA1c → `sin_informacion` y `revisar` | `test_ca4_*` (NOTA-025) + B01 | ✔ |
 | CA5 | Insulina confirmada → exclusión y `no_candidato` | `test_ca5_*` (NOTA-028) + C01 | ✔ |
 | CA6 | Aviso ≤ 60 palabras, solo PAC-### | `test_ca6_*` (32 avisos, máx. 39 palabras) + peor caso unitario | ✔ |

@@ -19,7 +19,8 @@ Ningún valor personal se reproduce en este informe.
   3. Las etiquetas usan `candidato` y `sin_info` (el sistema usa `posible_candidato` y
      `sin_informacion`): se mapean en el YAML del protocolo.
   4. La numeración de CA en `ejemplos_aceptacion.json` difiere del prompt (allí CA2 = citas
-     literales y CA3 = PII; en el prompt es al revés). Se usa la del prompt y se documenta el cruce.
+     literales y CA3 = PII; en el prompt es al revés). Se usó la del prompt y se documentó el cruce.
+     **Actualización (DEC-024):** se adoptó la numeración del enunciado oficial, que coincide con la del paquete.
   5. LEEME declara RUT entre los datos personales; **no hay ningún RUT** en las notas.
 - PII: 10 notas, todas con un segmento final «Datos de contacto:» (nombre + 2 apellidos, y teléfono
   o correo). 5 de las 10 están en el conjunto etiquetado.

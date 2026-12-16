@@ -15,6 +15,42 @@ Navegador a 1440 px. Todos los datos son ficticios. Nunca mostrar `data/input/`.
 | 4:10 | Desempeño → sondas | **Un error y su solución**: O01 «insulinoterapia» llevaba a `posible_candidato` en v1; v1.1 lo manda a `revisar` gracias a una salvaguarda por raíz léxica | «El 30/30 es plantillado; los errores reales salen de las sondas.» |
 | 4:40 | Privacidad y auditoría | 20 datos personales ocultados, 410/410 citas válidas, 0 fugas, registro append-only | «Nada sale de la máquina: sin red y sin IA externa.» |
 
+## Pregunta del Build Day: una nota donde el asistente se equivoca
+
+En la terminal (≈ 1 minuto):
+
+```powershell
+.venv\Scripts\python scripts/run_probes.py --show O01
+```
+
+**Qué mostrar.** Decirlo de entrada: en las 30 notas etiquetadas el asistente no tiene errores, porque comparten
+plantillas con las de desarrollo. El error real se muestra con una **nota sintética** (sonda O01 de
+`tests/fixtures/ood_probes.yaml`): una nota base con una sola frase cambiada, escrita antes de ejecutar las sondas.
+- La nota dice «En insulinoterapia basal desde 2024.» Según el protocolo, la exclusión por insulina se cumple y el
+  resultado correcto es «no candidato».
+- El asistente responde **«revisar»**: deja «Uso de insulina» en «sin información», cita la frase exacta y explica
+  «Término relacionado con insulina no reconocido».
+
+**Por qué se equivoca.** Su léxico es cerrado: no puede afirmar una palabra que no conoce, y por diseño la duda va a
+«revisar», nunca a una exclusión ni a un «posible candidato». Es un error hacia el lado seguro: más carga para el
+médico y ningún candidato perdido. Está explicado como Error 1 en el README. La sonda O06 («G2P1, cursando 9
+semanas») muestra el mismo límite con un embarazo.
+
+**Por qué la decisión final no debe ser suya.**
+1. **Solo sabe lo que está en su léxico y en la nota.** Un médico entiende «insulinoterapia» al leerla; el asistente
+   no.
+2. **La nota no es el paciente.** Puede estar incompleta o desactualizada; el médico conoce el contexto y puede
+   preguntar o pedir el dato.
+3. **La elegibilidad tiene consecuencias clínicas y éticas.** La confirma el equipo científico, y la conversación
+   con el paciente es del médico tratante. Un sistema no puede asumir esa responsabilidad.
+4. **No tiene validación clínica.** 30 notas con plantillas no bastan para delegarle la decisión.
+
+Por eso el asistente solo preevalúa: muestra la cita exacta, dice qué falta, prefiere «revisar» ante la duda y deja
+que el médico acepte evaluar, descarte u objete un «No candidato».
+
+Frase clave: «El asistente no sabía qué era “insulinoterapia”. Dijo “no sé” y mostró la frase; quien sabe y decide
+es el médico.»
+
 ## Respuestas a las preguntas de defensa
 
 **1. ¿Por qué esa arquitectura?** La comparación ponderada (STRATEGY §4) dio al enfoque híbrido determinista

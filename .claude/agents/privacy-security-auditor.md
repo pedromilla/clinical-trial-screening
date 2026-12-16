@@ -19,4 +19,4 @@ Método (skill `privacy-by-design`, regla `.claude/rules/privacy.md`):
 
 Salida (máximo 25 líneas), una fila por hallazgo:
 `Hallazgo | Evidencia (archivo, conteo, comando) | Severidad | Impacto | Recomendación | CA`
-Termina con `Veredicto: CA2 <cumple/no cumple>` y el número de verificaciones ejecutadas.
+Termina con `Veredicto: CA3 <cumple/no cumple>` y el número de verificaciones ejecutadas.

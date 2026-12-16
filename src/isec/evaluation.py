@@ -124,8 +124,8 @@ def acceptance(assessments: list[Assessment], notices: list[Notice], evaluation:
     return {
         "CA1": {"ok": evaluation is not None and evaluation["system"]["false_discards_of_candidates"] == 0,
                 "detail": f"candidatos etiquetados → no_candidato: {evaluation['system']['false_discards_of_candidates'] if evaluation else 'n/a'}"},
-        "CA2": {"ok": privacy["total_leaks"] == 0, "detail": f"fugas detectadas: {privacy['total_leaks']} en {len(privacy['artifacts_scanned'])} artefactos"},
-        "CA3": {"ok": literal_ok, "detail": f"citas literales válidas: {sum(r.evidence_valid for r in quotes)}/{len(quotes)}"},
+        "CA2": {"ok": literal_ok, "detail": f"citas literales válidas: {sum(r.evidence_valid for r in quotes)}/{len(quotes)}"},
+        "CA3": {"ok": privacy["total_leaks"] == 0, "detail": f"fugas detectadas: {privacy['total_leaks']} en {len(privacy['artifacts_scanned'])} artefactos"},
         "CA4": check("CA4", "INC_HBA1C", "hba1c"),
         "CA5": check("CA5", "EXC_INSULIN", "insulina"),
         "CA6": {"ok": all(n.word_count <= int(protocol.notice["max_words"]) for n in notices) and

@@ -60,7 +60,7 @@ data/input (solo lectura) ─► io: esquema + manifiesto SHA-256
 Detalle: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · decisiones: [docs/DECISION_LOG.md](docs/DECISION_LOG.md) ·
 alternativas, FODA/TOWS y escenarios: [docs/STRATEGY.md](docs/STRATEGY.md).
 
-## 5. Tecnologías
+## 5. Tecnologías y costo
 
 Python 3.11, pydantic 2 (modelos de salida), PyYAML (protocolo), pandas, scikit-learn (solo métricas),
 SQLite (registro de auditoría), Streamlit + Plotly (app) y pytest. Las versiones exactas están fijadas en
@@ -68,6 +68,17 @@ SQLite (registro de auditoría), Streamlit + Plotly (app) y pytest. Las versione
 
 No hay llamadas de red, servicios externos de IA ni descargas de modelos. La telemetría de Streamlit está
 desactivada.
+
+**Costo por nota: $0 en servicios.** ISEC no usa servicios pagados, API externas ni GPU, y todas sus dependencias
+son de código abierto, sin costo de licencia. Lo único que consume es el computador donde corre. Tiempos medidos el
+2026-12-16 en tres corridas, en Windows 11 con CPU de 8 núcleos lógicos:
+
+| Medición | Tiempo |
+|---|---|
+| Procesar las 60 notas (ocultar datos personales, extraer, decidir, generar avisos y escribir) | 0,60–0,61 s, unos 10 ms por nota |
+| Comando completo `python -m isec run`, con arranque de Python, evaluación contra las 30 etiquetadas y escáner de fugas | unos 4 s |
+
+Si más adelante se agrega un servicio pagado, su costo por nota debe informarse en esta sección (regla R8).
 
 ## 6. Estrategia de NLP
 
@@ -138,15 +149,14 @@ informan para comparar. Con n = 30, cada proporción va con su intervalo de Wils
 | ID | Requisito | Verificación ejecutable | Estado |
 |---|---|---|---|
 | CA1 | Ningún candidato etiquetado queda como `no_candidato` | `test_ca1_*` (0 de 10) | ✔ |
-| CA2 | Ningún dato personal en las salidas | `test_ca2_*` + escáner de fugas (0 fugas, 0 notas persistidas) | ✔ |
-| CA3 | Toda cita es literal | `test_ca3_*` (410/410 citas de texto, 60 notas) | ✔ |
+| CA2 | Toda cita aparece literalmente en su nota | `test_ca2_*` (410/410 citas de texto, 60 notas) | ✔ |
+| CA3 | Ningún dato personal de las 10 notas que los traen aparece en las salidas | `test_ca3_*` + escáner de fugas (0 fugas, 0 notas persistidas) | ✔ |
 | CA4 | HbA1c ausente → `sin_informacion` + `revisar` | `test_ca4_*` | ✔ |
 | CA5 | Uso confirmado de insulina → exclusión + `no_candidato` | `test_ca5_*` | ✔ |
 | CA6 | Aviso ≤ 60 palabras, solo `PAC-###` | `test_ca6_*` (32 avisos, máximo 39 palabras) | ✔ |
 | CA7 | El README informa métricas, baseline y tres errores explicados | `test_ca7_*` (este archivo) | ✔ |
 
-El archivo `ejemplos_aceptacion.json` del paquete intercambia CA2 y CA3; este repositorio sigue el enunciado
-del desafío.
+La numeración sigue el enunciado del desafío y `ejemplos_aceptacion.json` (DEC-024).
 
 ## 12. Resultados (30 notas etiquetadas)
 
@@ -185,7 +195,8 @@ sintético. Luego se corrigió en v1.1 y quedó fijado como prueba de regresión
   un «sin insulina» implícito.
 - *Corrección:* cualquier término `insulin*` no reconocido bloquea ahora esa inferencia implícita →
   `sin_informacion` → `revisar`.
-- *Brecha restante:* el resultado es seguro pero no exacto (debería ser `no_candidato`).
+- *Brecha restante:* el resultado es seguro pero no exacto (debería ser `no_candidato`). Para verlo en vivo:
+  `.venv\Scripts\python scripts/run_probes.py --show O01`.
 
 **Error 2: descarte erróneo por un valor histórico (regresión R10/R11).** «HbA1c: 11,2 % (ene), 8,4 % (jun)»
 o «HbA1c 11,2 % en 2019» → v1 tomó el primer valor y respondió `no_candidato`, con lo que descartó a un posible
@@ -234,7 +245,7 @@ Copia el paquete del desafío en `data/input/`. Es de solo lectura y está fuera
 
 ```powershell
 $env:PYTHONPATH = "src"
-.venv\Scripts\python -m isec run                         # 60 notas → data/output/ (~1 s)
+.venv\Scripts\python -m isec run                         # 60 notas + evaluación → data/output/ (~4 s)
 .venv\Scripts\python -m pytest -q                        # unitarias, adversariales, aceptación
 .venv\Scripts\python -m streamlit run app/Home.py        # http://localhost:8501
 ```

@@ -61,7 +61,20 @@ def test_ca1_no_labeled_candidate_is_discarded(outputs):
 
 
 @pytest.mark.acceptance
-def test_ca2_no_personal_data_in_any_output(outputs, originals):
+def test_ca2_every_quote_is_literal(outputs, originals):
+    n = 0
+    for a in outputs["assessments"]:
+        for r in a["criteria"]:
+            if r["evidence_source"] == "text":
+                n += 1
+                assert r["evidence_valid"] and r["evidence"] in originals[a["nota_id"]]
+                for extra in r["additional_evidence"]:
+                    assert extra in originals[a["nota_id"]]
+    assert n > 0
+
+
+@pytest.mark.acceptance
+def test_ca3_no_personal_data_in_any_output(outputs, originals):
     secrets = set().union(*(redact(t).secrets for t in originals.values()))
     assert outputs["privacy"]["notes_with_pii"] == 10
     blobs = _artifacts(outputs)
@@ -74,23 +87,10 @@ def test_ca2_no_personal_data_in_any_output(outputs, originals):
 
 
 @pytest.mark.acceptance
-def test_ca2_original_text_is_not_persisted(outputs, originals):
+def test_ca3_original_text_is_not_persisted(outputs, originals):
     blobs = _artifacts(outputs)
     for text in originals.values():
         assert not any(text in b for b in blobs)
-
-
-@pytest.mark.acceptance
-def test_ca3_every_quote_is_literal(outputs, originals):
-    n = 0
-    for a in outputs["assessments"]:
-        for r in a["criteria"]:
-            if r["evidence_source"] == "text":
-                n += 1
-                assert r["evidence_valid"] and r["evidence"] in originals[a["nota_id"]]
-                for extra in r["additional_evidence"]:
-                    assert extra in originals[a["nota_id"]]
-    assert n > 0
 
 
 def _crit(outputs, nid, cid):
