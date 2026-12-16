@@ -128,7 +128,8 @@ def test_ca7_readme_reports_metrics_baseline_and_three_errors(outputs):
     assert re.search(r"baseline", readme, re.I)
     for i in (1, 2, 3):
         assert f"Error {i}" in readme
-    assert f"{ev['system']['macro_f1']:.2f}" in readme and f"{ev['baseline']['macro_f1']:.2f}" in readme
+    for value in (ev["system"]["macro_f1"], ev["baseline"]["macro_f1"]):  # README is in Spanish: decimal comma
+        assert f"{value:.2f}".replace(".", ",") in readme
 
 
 @pytest.mark.acceptance

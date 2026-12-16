@@ -20,7 +20,7 @@ Etapas 0–9 cerradas en local; DEC-021 (objeción del médico) implementada y D
 
 ## Decisiones relevantes
 DEC-001 arquitectura híbrida determinista · DEC-004 separación dev/test y congelamiento · DEC-013 métrica principal =
-descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato` · DEC-022 negación posterior solo como sensibilidad.
+descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato` · DEC-022 negación posterior solo como sensibilidad · DEC-023 README en español.
 
 ## Pruebas ejecutadas (última corrida)
 - `pytest`: 222 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad).

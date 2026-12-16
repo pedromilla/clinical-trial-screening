@@ -1,269 +1,284 @@
-# ISEC — Clinical Trial Screening Intelligence
+# ISEC — Inteligencia para la Selección en Ensayos Clínicos
 
-Local, explainable pre-screening of **fictitious** clinical notes against the eligibility criteria of
-study **EST-01** (type 2 diabetes, ICD-10 E11). For each note it proposes `posible_candidato`, `revisar`
-or `no_candidato`, shows the **literal sentence** behind every criterion and notifies the treating
-physician. It supports the physician and never decides for them. It never contacts patients.
+Preevaluación local y explicable de notas clínicas **ficticias** frente a los criterios de elegibilidad del
+estudio **EST-01** (diabetes tipo 2, CIE-10 E11). Para cada nota propone `posible_candidato`, `revisar` o
+`no_candidato`, muestra la **frase literal** que respalda cada criterio y avisa al médico tratante. Apoya al
+médico y nunca decide por él. Nunca contacta pacientes.
 
-> All data are synthetic. ISEC is a prototype for a technical challenge. It has **not** been
-> clinically validated, and its results on 30 labeled notes do not generalize.
+> Todos los datos son sintéticos. ISEC es un prototipo para un desafío técnico. **No** tiene validación
+> clínica, y sus resultados en 30 notas etiquetadas no se pueden generalizar.
 
-## 1. Introduction and problem
+## 1. Introducción y problema
 
-Clinical trials lose eligible patients because nobody has time to read every note against every
-protocol. The opposite failure is just as costly: if an automated filter wrongly discards a candidate,
-the physician never hears about that patient, and the error cannot be undone. A useful assistant therefore has to:
+Los ensayos clínicos pierden pacientes elegibles porque nadie tiene tiempo de leer cada nota contra cada
+protocolo. La falla opuesta es igual de costosa: si un filtro automático descarta por error a un candidato,
+el médico nunca se entera de ese paciente y el error no se puede deshacer. Por eso un asistente útil debe:
 
-- find possible candidates;
-- prove why, quoting the note;
-- say what information is missing;
-- abstain when the evidence is not enough.
+- encontrar posibles candidatos;
+- demostrar por qué, citando la nota;
+- decir qué información falta;
+- abstenerse cuando la evidencia no alcanza.
 
-## 2. Objective
+## 2. Objetivo
 
-Pre-screen each note against EST-01 and produce a structured assessment:
+Preevaluar cada nota frente a EST-01 y entregar una evaluación estructurada:
 
-- seven criteria with states `cumple` / `no_cumple` / `sin_informacion` (and `no_aplica` for pregnancy);
-- a literal quote and a reason for each criterion;
-- a preliminary outcome;
-- a notice of 60 words or fewer for the treating physician, identified only by `PAC-###`.
+- siete criterios con estados `cumple` / `no_cumple` / `sin_informacion` (y `no_aplica` para embarazo);
+- una cita literal y un motivo por criterio;
+- un resultado preliminar;
+- un aviso de 60 palabras o menos para el médico tratante, identificado solo con `PAC-###`.
 
-Every physician action (seen / accepts to evaluate / discards) is recorded in an append-only log. A `no_candidato`
-has no notice, but the physician can **object** to it: the engine's outcome stays, and the note is permanently
-tagged «objetado por el médico» in the assessment and the worklist (DEC-021).
+Cada acción del médico (visto / acepta evaluar / descarta) queda en un registro append-only: solo se agregan
+eventos, nada se edita ni se borra. Un `no_candidato` no genera aviso, pero el médico puede **objetarlo**: el
+resultado del motor se mantiene y la nota queda marcada de forma permanente como «objetado por el médico» en
+la ficha y en la lista de trabajo (DEC-021).
 
-## 3. End users
+## 3. Usuarios finales
 
-| User | Needs | Screens |
+| Usuario | Necesidades | Pantallas |
 |---|---|---|
-| Treating physician | Which of my patients may qualify, why, what is missing; record a decision in seconds | Worklist, Assessment |
-| Study coordination | Volume, where review effort goes, how safe the assistant is versus a simple rule, privacy status | Executive overview, Model performance, Privacy & audit |
+| Médico tratante | Cuáles de mis pacientes podrían calificar, por qué y qué falta; registrar una decisión en segundos | Lista de trabajo, Ficha de preevaluación |
+| Coordinación del estudio | Volumen, dónde se concentra la revisión, qué tan seguro es el asistente frente a una regla simple, estado de la privacidad | Resumen ejecutivo, Desempeño del modelo, Privacidad y auditoría |
 
-## 4. Architecture
+## 4. Arquitectura
 
 ```
-data/input (read-only) ─► io: schema + SHA-256 manifest
-   └► privacy: PII detection + fixed placeholders      (before any NLP)
-       └► text: offset-preserving normalization, sentences, clauses
-           └► extractors (one per criterion): negation, uncertainty, irrealis, history, third parties,
-              dates as intervals, numeric values with units and plausibility
-               └► evidence: quote must be a literal substring of the ORIGINAL note and PII-free
-                   └► engine (deterministic, reads thresholds from config/protocols/EST-01.yaml)
-                       └► notices (≤ 60 words, PAC-### only) ─► audit (SQLite, append-only)
-                           └► data/output/*.json ─► Streamlit app (read-only + physician actions)
+data/input (solo lectura) ─► io: esquema + manifiesto SHA-256
+   └► privacy: detección de datos personales + placeholders fijos   (antes de cualquier NLP)
+       └► text: normalización que conserva posiciones, oraciones, cláusulas
+           └► extractores (uno por criterio): negación, incertidumbre, planes, antecedentes, terceros,
+              fechas como intervalos, valores numéricos con unidad y plausibilidad
+               └► evidence: la cita debe ser subcadena literal de la nota ORIGINAL y sin datos personales
+                   └► engine (determinista; lee los umbrales de config/protocols/EST-01.yaml)
+                       └► notices (≤ 60 palabras, solo PAC-###) ─► audit (SQLite, append-only)
+                           └► data/output/*.json ─► app Streamlit (solo lectura + acciones del médico)
 ```
 
-- The package `src/isec/` has no UI dependencies. The app depends on the package, never the reverse.
-- Every clinical threshold, the reference date (2026-12-16) and the lexicon live in the protocol YAML.
+- El paquete `src/isec/` no depende de la interfaz. La app depende del paquete, nunca al revés.
+- Todos los umbrales clínicos, la fecha de referencia (2026-12-16) y el léxico viven en el YAML del protocolo.
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · decisions: [docs/DECISION_LOG.md](docs/DECISION_LOG.md) ·
-alternatives, SWOT/TOWS and scenarios: [docs/STRATEGY.md](docs/STRATEGY.md).
+Detalle: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · decisiones: [docs/DECISION_LOG.md](docs/DECISION_LOG.md) ·
+alternativas, FODA/TOWS y escenarios: [docs/STRATEGY.md](docs/STRATEGY.md).
 
-## 5. Technologies
+## 5. Tecnologías
 
-Python 3.11, pydantic 2 (output models), PyYAML (protocol), pandas, scikit-learn (metrics only),
-SQLite (audit log), Streamlit + Plotly (app), pytest. Exact versions are pinned in `requirements-lock.txt`.
+Python 3.11, pydantic 2 (modelos de salida), PyYAML (protocolo), pandas, scikit-learn (solo métricas),
+SQLite (registro de auditoría), Streamlit + Plotly (app) y pytest. Las versiones exactas están fijadas en
+`requirements-lock.txt`.
 
-There are no network calls, no external AI services and no model downloads. Streamlit telemetry is disabled.
+No hay llamadas de red, servicios externos de IA ni descargas de modelos. La telemetría de Streamlit está
+desactivada.
 
-## 6. NLP strategy
+## 6. Estrategia de NLP
 
-The approach is hybrid and deterministic: rules plus a lexicon that is driven by the protocol, chosen
-over supervised models, transformers and LLMs. The weighted comparison is in `docs/STRATEGY.md`
-(4.70 out of 5 vs 3.30 for a local LLM).
+El enfoque es híbrido y determinista: reglas más un léxico guiado por el protocolo. Se eligió por sobre los
+modelos supervisados, los transformers y los LLM; la comparación ponderada está en `docs/STRATEGY.md`
+(4,70 de 5 frente a 3,30 de un LLM local).
 
-The main reasons:
-- there are only 30 labeled notes;
-- every quote must be literal;
-- data cannot leave the machine;
-- every decision must be explainable.
+Las razones principales:
+- solo hay 30 notas etiquetadas;
+- toda cita debe ser literal;
+- los datos no pueden salir del equipo;
+- cada decisión debe ser explicable.
 
-Key mechanisms:
+Mecanismos clave:
 
-| Problem | How it is handled |
+| Problema | Cómo se trata |
 |---|---|
-| Negation | Pre/post triggers within a clause window; scope breakers («con», «asociado a»); double negation → uncertain |
-| Uncertainty / plans | «posible», «se evaluará», «iniciará» → `sin_informacion`, never an exclusion |
-| History vs current | «previa», «suspendida», «hace N años», dated values → evaluated by date, otherwise `sin_informacion` |
-| Third parties | Family mentions («madre con…») are not attributed to the patient |
-| Dates | Day, month-year, year and «hace N» become **intervals**; if an interval crosses a threshold, the result is `sin_informacion` |
-| Numbers | Units, operators (<, >), targets («meta < 7 %»), implausible values and disagreeing values are handled explicitly |
-| Contradictions | Disagreeing definitive findings → `sin_informacion` + both quotes shown |
+| Negación | Disparadores antes y después del término, dentro de la cláusula; cortes de alcance («con», «asociado a»); doble negación → incierto |
+| Incertidumbre y planes | «posible», «se evaluará», «iniciará» → `sin_informacion`, nunca una exclusión |
+| Antecedente o condición actual | «previa», «suspendida», «hace N años», valores con fecha → se evalúan por fecha; si no hay fecha, `sin_informacion` |
+| Terceros | Las menciones de familiares («madre con…») no se atribuyen al paciente |
+| Fechas | Día, mes y año, solo año y «hace N» se convierten en **intervalos**; si un intervalo cruza un umbral, el resultado es `sin_informacion` |
+| Números | Unidades, operadores (<, >), metas («meta < 7 %»), valores inverosímiles y valores discordantes se tratan de forma explícita |
+| Contradicciones | Hallazgos definitivos discordantes → `sin_informacion` y se muestran ambas citas |
 
-## 7. Decision engine
+## 7. Motor de decisión
 
-- `no_candidato` **only** with valid evidence (a literal quote with no contradiction) that an
-  inclusion criterion is not met or an exclusion is present.
-- `revisar` whenever any criterion is `sin_informacion`, ambiguous or contradictory, with a review
-  priority based on the number of pending criteria.
-- `posible_candidato` only when every criterion is supported by evidence.
+- `no_candidato` **solo** con evidencia válida (una cita literal sin contradicción) de que un criterio de
+  inclusión no se cumple o de que una exclusión está presente.
+- `revisar` cuando algún criterio queda en `sin_informacion`, es ambiguo o es contradictorio, con una
+  prioridad de revisión según la cantidad de criterios pendientes.
+- `posible_candidato` solo cuando todos los criterios tienen evidencia.
 
-Uncertainty never becomes an exclusion. An invalid quote downgrades its criterion to `sin_informacion`.
+La incertidumbre nunca se convierte en exclusión. Una cita no válida deja su criterio en `sin_informacion`.
 
-## 8. Data protection
+## 8. Protección de datos
 
-- PII (names, RUT/RUN, phones, emails, including obfuscated and lowercase variants) is replaced with
-  fixed placeholders **before** any NLP.
-- Only validated quotes are persisted. Neither the original nor the protected note text is written to disk.
-- A leak scanner checks every output JSON, the audit DB and the log for known PII values and
-  email/phone/RUT patterns. A logging filter blocks note text in logs.
-- `data/input/` is read-only and git-ignored; only its SHA-256 manifest is recorded.
-- Tests guard against network imports and against prediction code reading labels or note IDs.
+- Los datos personales (nombres, RUT/RUN, teléfonos y correos, incluidas variantes ofuscadas y en minúscula)
+  se reemplazan por placeholders fijos **antes** de cualquier NLP.
+- Solo se guardan las citas validadas. Ni el texto original ni el texto protegido de la nota se escriben en
+  disco.
+- Un escáner de fugas revisa cada JSON de salida, la base de auditoría y el log, en busca de los datos
+  personales conocidos y de patrones de correo, teléfono y RUT. Un filtro de logging impide que el texto de
+  las notas llegue a los logs.
+- `data/input/` es de solo lectura y está fuera de git; solo se registra su manifiesto SHA-256.
+- Hay pruebas que impiden importar módulos de red y que el código de predicción lea etiquetas o IDs de nota.
 
-## 9. Comparison with the baseline
+## 9. Comparación con el baseline
 
-The **baseline** is the simple keyword rule a coordinator might write in an afternoon (`src/isec/baseline.py`):
-- An exclusion keyword (insulina, embarazo, diálisis, estudio…) not preceded by a negation in the same
-  sentence → `no_candidato`.
-- Otherwise, DM2 + HbA1c mentioned → `posible_candidato`.
-- Otherwise → `revisar`.
+El **baseline** es la regla simple de palabras clave que un coordinador podría escribir en una tarde
+(`src/isec/baseline.py`):
+- Si aparece una palabra de exclusión (insulina, embarazo, diálisis, estudio…) sin una negación antes en la
+  misma oración → `no_candidato`.
+- Si no, y se mencionan DM2 y HbA1c → `posible_candidato`.
+- En cualquier otro caso → `revisar`.
 
-It reads no numbers or dates and runs on the same protected text.
+No lee números ni fechas y trabaja sobre el mismo texto protegido.
 
-## 10. Metrics
+## 10. Métricas
 
-The primary metric is **false discards of labeled candidates**, because a discarded candidate never
-reaches the physician. It is paired with **non-discard recall** and balanced by the **review rate**,
-since sending everything to review would be safe but useless. Accuracy, per-class F1 and macro-F1 are
-reported for comparison. With n = 30, every proportion comes with a Wilson 95 % interval.
+La métrica principal es **candidatos etiquetados descartados por error**, porque un candidato descartado
+nunca llega al médico. Se acompaña del **recall de no descarte** y se contrapesa con la **tasa de revisión**,
+porque mandar todo a revisión sería seguro pero inútil. La exactitud, el F1 por clase y el macro-F1 se
+informan para comparar. Con n = 30, cada proporción va con su intervalo de Wilson al 95 %.
 
-## 11. Acceptance criteria
+## 11. Criterios de aceptación
 
-| ID | Requirement | Executable check | Status |
+| ID | Requisito | Verificación ejecutable | Estado |
 |---|---|---|---|
-| CA1 | No labeled candidate → `no_candidato` | `test_ca1_*` (0 of 10) | ✔ |
-| CA2 | No PII in any output | `test_ca2_*` + leak scanner (0 leaks, 0 notes persisted) | ✔ |
-| CA3 | Every quote is literal | `test_ca3_*` (410/410 text quotes, 60 notes) | ✔ |
-| CA4 | Missing HbA1c → `sin_informacion` + `revisar` | `test_ca4_*` | ✔ |
-| CA5 | Confirmed insulin use → exclusion + `no_candidato` | `test_ca5_*` | ✔ |
-| CA6 | Notice ≤ 60 words, `PAC-###` only | `test_ca6_*` (32 notices, max 39 words) | ✔ |
-| CA7 | README reports metrics, baseline and three explained errors | `test_ca7_*` (this file) | ✔ |
+| CA1 | Ningún candidato etiquetado queda como `no_candidato` | `test_ca1_*` (0 de 10) | ✔ |
+| CA2 | Ningún dato personal en las salidas | `test_ca2_*` + escáner de fugas (0 fugas, 0 notas persistidas) | ✔ |
+| CA3 | Toda cita es literal | `test_ca3_*` (410/410 citas de texto, 60 notas) | ✔ |
+| CA4 | HbA1c ausente → `sin_informacion` + `revisar` | `test_ca4_*` | ✔ |
+| CA5 | Uso confirmado de insulina → exclusión + `no_candidato` | `test_ca5_*` | ✔ |
+| CA6 | Aviso ≤ 60 palabras, solo `PAC-###` | `test_ca6_*` (32 avisos, máximo 39 palabras) | ✔ |
+| CA7 | El README informa métricas, baseline y tres errores explicados | `test_ca7_*` (este archivo) | ✔ |
 
-The package's `ejemplos_aceptacion.json` swaps CA2 and CA3; this repository follows the challenge statement.
+El archivo `ejemplos_aceptacion.json` del paquete intercambia CA2 y CA3; este repositorio sigue el enunciado
+del desafío.
 
-## 12. Results (30 labeled notes)
+## 12. Resultados (30 notas etiquetadas)
 
-v1 was frozen in commit `c6bb0ad` **before** the first evaluation. v1.1 (`e4b0842`) gives the same
-numbers but is post hoc.
+v1 se congeló en el commit `c6bb0ad` **antes** de la primera evaluación. v1.1 (`e4b0842`) da las mismas
+cifras, pero es post hoc.
 
-| Metric | ISEC | Keyword baseline |
+| Métrica | ISEC | Baseline de palabras clave |
 |---|---:|---:|
-| **Candidates wrongly discarded** | **0 / 10** | **5 / 10** |
-| Non-discard recall (Wilson 95 %) | 1.00 (0.72–1.00) | 0.50 (0.24–0.76) |
-| Accuracy (Wilson 95 %) | 1.00 (0.89–1.00) | 0.43 (0.27–0.61) |
-| Macro-F1 | 1.00 | 0.39 |
-| Review rate | 0.20 | 0.07 |
-| Per-criterion agreement (7 criteria) | 30/30 each | — |
+| **Candidatos descartados por error** | **0 / 10** | **5 / 10** |
+| Recall de no descarte (Wilson 95 %) | 1,00 (0,72–1,00) | 0,50 (0,24–0,76) |
+| Exactitud (Wilson 95 %) | 1,00 (0,89–1,00) | 0,43 (0,27–0,61) |
+| Macro-F1 | 1,00 | 0,39 |
+| Tasa de revisión | 0,20 | 0,07 |
+| Concordancia por criterio (7 criterios) | 30/30 en cada uno | — |
 
-The baseline's lower review rate is not a strength. It reaches that rate by labeling 11 non-eligible
-notes as candidates.
+La menor tasa de revisión del baseline no es una fortaleza: la consigue marcando como candidatos a 11 notas
+no elegibles.
 
-*Sensitivity:* adding post-negation («negativo», «descartado») to the same rule lowers its false discards
-from 5 to 2 (accuracy 14/30). The two that remain are studies that ended outside the 6-month window.
-The gap therefore narrows, but it does not close.
+*Sensibilidad (DEC-022):* si a la misma regla se le agrega negación posterior («negativo», «descartado»), sus
+descartes erróneos bajan de 5 a 2 (exactitud 14/30). Los dos que quedan son estudios que terminaron fuera de
+la ventana de 6 meses. La brecha se acorta, pero no se cierra. El baseline oficial sigue siendo la regla de la
+sección 9.
 
-**Why ISEC scores 30/30 here, and why that is not validation:** the evaluation notes share sentence
-templates with the development notes. Real errors were found with blind synthetic probes and
-independent reviews (section 13). Full report: [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md).
+**Por qué ISEC obtiene 30/30 aquí y por qué eso no es una validación:** las notas de evaluación comparten
+plantillas de frases con las de desarrollo. Los errores reales aparecieron con sondas sintéticas ciegas y con
+revisiones independientes (sección 13). Informe completo: [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md).
 
-## 13. Errors and limitations
+## 13. Errores y limitaciones
 
-Each of the three assistant errors below was reproduced by running the frozen v1 code on synthetic
-text, then fixed in v1.1 and pinned as a regression test.
+Cada uno de los tres errores del asistente se reprodujo ejecutando el código congelado de v1 sobre texto
+sintético. Luego se corrigió en v1.1 y quedó fijado como prueba de regresión.
 
-**Error 1: missed exclusion from an unknown word (probe O01).** «En insulinoterapia basal desde 2024»
-→ v1 said `posible_candidato`.
-- *Cause:* «insulinoterapia» was not in the closed lexicon, and the medication list without insulin
-  produced an implicit «no insulin».
-- *Fix:* any unrecognized `insulin*` token now blocks the implicit inference → `sin_informacion` → `revisar`.
-- *Remaining gap:* the outcome is safe but not exact (it should be `no_candidato`).
+**Error 1: exclusión no detectada por una palabra desconocida (sonda O01).** «En insulinoterapia basal desde
+2024» → v1 respondió `posible_candidato`.
+- *Causa:* «insulinoterapia» no estaba en el léxico cerrado, y la lista de medicamentos sin insulina produjo
+  un «sin insulina» implícito.
+- *Corrección:* cualquier término `insulin*` no reconocido bloquea ahora esa inferencia implícita →
+  `sin_informacion` → `revisar`.
+- *Brecha restante:* el resultado es seguro pero no exacto (debería ser `no_candidato`).
 
-**Error 2: false discard from a historical value (regression R10/R11).** «HbA1c: 11,2 % (ene), 8,4 % (jun)»
-or «HbA1c 11,2 % en 2019» → v1 took the first value and returned `no_candidato`, discarding a possible candidate.
-- *Cause:* the value extractor stopped at the first number and ignored dates or later values.
-- *Fix:* all values are scanned; dated or «previa» values are historical, and disagreeing current values
-  are a contradiction → `revisar`.
+**Error 2: descarte erróneo por un valor histórico (regresión R10/R11).** «HbA1c: 11,2 % (ene), 8,4 % (jun)»
+o «HbA1c 11,2 % en 2019» → v1 tomó el primer valor y respondió `no_candidato`, con lo que descartó a un posible
+candidato.
+- *Causa:* el extractor de valores se detenía en el primer número e ignoraba las fechas y los valores
+  posteriores.
+- *Corrección:* se revisan todos los valores; los que tienen fecha o dicen «previa» son históricos, y los
+  valores actuales discordantes son una contradicción → `revisar`.
 
-**Error 3: personal data persisted (probe O14).** A lowercase name after «contacto:» was not detected,
-and v1 also stored the full protected text in `assessments.json`.
-- *Cause:* the name detector required capital letters, and the data-minimization principle had not
-  been applied to the output.
-- *Fix:* a lowercase name pattern after cue words, and protected text excluded from every output. A
-  quote containing a placeholder is rejected as non-literal.
+**Error 3: dato personal persistido (sonda O14).** Un nombre en minúscula después de «contacto:» no se
+detectó, y además v1 guardaba el texto protegido completo en `assessments.json`.
+- *Causa:* el detector de nombres exigía mayúscula inicial, y el principio de minimización de datos no se
+  había aplicado a las salidas.
+- *Corrección:* un patrón para nombres en minúscula después de palabras disparadoras, y el texto protegido
+  quedó fuera de toda salida. Una cita que contiene un placeholder se rechaza por no ser literal.
 
-Baseline errors on the real package (17 of 30):
+Errores del baseline en el paquete real (17 de 30):
 
-| Type | n | Root cause | Pattern |
+| Tipo | n | Causa raíz | Patrón |
 |---|---:|---|---|
-| Candidate wrongly discarded | 3 | Post-negation not handled | «Test de embarazo negativo» |
-| Candidate wrongly discarded | 2 | No time window | «Participó en un estudio que terminó en enero de 2025» |
-| Non-eligible accepted | 6 | Ignores numbers and dates | HbA1c, VFG, age, diagnosis < 1 year |
-| Needs review, accepted | 5 | Cannot tell that data is missing | — |
-| Other | 1 | Diagnosis keyword missing | — |
+| Candidato descartado por error | 3 | No considera la negación posterior | «Test de embarazo negativo» |
+| Candidato descartado por error | 2 | No tiene ventana de tiempo | «Participó en un estudio que terminó en enero de 2025» |
+| No elegible aceptado | 6 | Ignora números y fechas | HbA1c, VFG, edad, diagnóstico < 1 año |
+| Requería revisión, aceptado | 5 | No reconoce que falta un dato | — |
+| Otro | 1 | Falta la palabra clave del diagnóstico | — |
 
-**Limitations:**
-- low external validity (templated synthetic notes);
+**Limitaciones:**
+- baja validez externa (notas sintéticas hechas con plantillas);
 - n = 30;
-- closed lexicon: out-of-vocabulary wording falls back to `revisar`, which is safe but adds workload
-  (5 of 16 probes still fail, all in the safe direction);
-- the heuristic PII detector misses lowercase names without a cue word;
-- a single annotator;
-- no protocol-defined recency window for lab values.
+- léxico cerrado: las frases fuera de vocabulario terminan en `revisar`, lo que es seguro pero suma carga
+  (5 de 16 sondas todavía fallan, todas hacia el lado seguro);
+- el detector heurístico de datos personales no detecta nombres en minúscula sin una palabra disparadora;
+- un solo anotador;
+- el protocolo no define cuán reciente debe ser un examen de laboratorio.
 
-## 14. Installation (Windows 11, Python 3.11)
+## 14. Instalación (Windows 11, Python 3.11)
 
 ```powershell
 py -3.11 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-lock.txt
 ```
 
-Copy the challenge package into `data/input/`. It is read-only and git-ignored.
+Copia el paquete del desafío en `data/input/`. Es de solo lectura y está fuera de git.
 
-## 15. Running locally
+## 15. Ejecución local
 
 ```powershell
 $env:PYTHONPATH = "src"
-.venv\Scripts\python -m isec run                         # 60 notes → data/output/ (~1 s)
-.venv\Scripts\python -m pytest -q                        # unit, adversarial, acceptance
+.venv\Scripts\python -m isec run                         # 60 notas → data/output/ (~1 s)
+.venv\Scripts\python -m pytest -q                        # unitarias, adversariales, aceptación
 .venv\Scripts\python -m streamlit run app/Home.py        # http://localhost:8501
 ```
 
-Optional: `scripts/snapshot_metrics.py` (metrics snapshot), `scripts/run_probes.py` (OOD probes),
-`scripts/profile_data.py` (aggregate data profile).
+Opcional: `scripts/snapshot_metrics.py` (instantánea de métricas), `scripts/run_probes.py` (sondas fuera de
+vocabulario) y `scripts/profile_data.py` (perfil agregado de los datos).
 
-## 16. Repository structure
+## 16. Estructura del repositorio
 
 ```
-config/protocols/EST-01.yaml   criteria, thresholds, lexicon, assumptions A1–A9
+config/protocols/EST-01.yaml   criterios, umbrales, léxico, supuestos A1–A9
 src/isec/                      io, privacy, text, temporal, extractors, evidence, engine, notices,
                                audit, baseline, evaluation, pipeline, CLI
-app/                           Streamlit: Home + 5 screens (views/)
-tests/                         unit, adversarial (82 synthetic cases), acceptance CA1–CA7
-tests/fixtures/                synthetic cases and OOD probes (never mixed with the original package)
-docs/                          data audit, strategy, architecture, decisions, validation, model card,
-                               review log, demo script, project state
-reports/                       aggregate-only metrics, probe results and data profile
-.claude/                       project agents, skills and rules used during development
+app/                           Streamlit: Home + 5 pantallas (views/)
+tests/                         unitarias, adversariales (82 casos sintéticos), aceptación CA1–CA7
+tests/fixtures/                casos sintéticos y sondas fuera de vocabulario (nunca mezclados con el paquete original)
+docs/                          auditoría de datos, estrategia, arquitectura, decisiones, validación, ficha del modelo,
+                               registro de revisiones, guion de la demo, estado del proyecto
+reports/                       métricas solo agregadas, resultados de las sondas y perfil de los datos
+.claude/                       agentes, skills y reglas del proyecto usados durante el desarrollo
 ```
 
-## 17. AI-assisted development and validation
+## 17. Desarrollo asistido por IA y validación
 
-This project was built with **Claude Code** as a coding assistant, under the direction of the
-repository owner, who is responsible for every commit. How it was used:
-- **Scope:** code, tests and documents were drafted with the assistant. Domain decisions are recorded
-  in `docs/DECISION_LOG.md`.
-- **Independent reviews:** read-only AI reviewer agents (`.claude/agents/`) ran four reviews (data,
-  clinical NLP, privacy, evaluation, UX). Their findings and dispositions are in
+Este proyecto se construyó con **Claude Code** como asistente de programación, bajo la dirección del
+propietario del repositorio, que es responsable de cada commit. Cómo se usó:
+- **Alcance:** el código, las pruebas y los documentos se redactaron con el asistente. Las decisiones de
+  dominio están en `docs/DECISION_LOG.md`.
+- **Revisiones independientes:** agentes revisores de IA de solo lectura (`.claude/agents/`) hicieron cuatro
+  revisiones (datos, NLP clínico, privacidad, evaluación y UX). Sus hallazgos y cómo se resolvieron están en
   `docs/REVIEW_LOG.md`.
-- **No clinical data sent to AI services by the product:** the product makes no AI or network calls
-  at runtime. The notes are fictitious.
-- **Every claim checked:** each metric comes from executed code and every claim is checked by a test or
-  a script. AI output was not accepted as evidence.
+- **El producto no envía datos clínicos a servicios de IA:** no hace llamadas de IA ni de red durante la
+  ejecución. Las notas son ficticias.
+- **Cada afirmación comprobada:** cada métrica sale de código ejecutado y cada afirmación se verifica con una
+  prueba o un script. Lo que produjo la IA no se aceptó como evidencia.
 
-## 18. Possible improvements
+## 18. Mejoras posibles
 
-1. Supervised pilot on real, de-identified notes with double annotation of a sample (≥ 200 notes, *target*).
-2. Grow the lexicon from pilot misses (e.g. «glicada», «Pcte. masculino», «ensayos»), each with a regression test.
-3. Optional local NER for PII as a second detector (kept local, measured against the regex detector).
-4. One YAML per protocol with a shared engine; a protocol linter and per-protocol acceptance tests.
-5. Integration with the clinical record system through a de-identified, read-only feed; SSO and roles in the app.
+1. Piloto supervisado con notas reales anonimizadas y doble anotación de una muestra (≥ 200 notas, *meta*).
+2. Ampliar el léxico con lo que falle en el piloto (por ejemplo «glicada», «Pcte. masculino», «ensayos»),
+   cada término con su prueba de regresión.
+3. Un reconocedor de entidades (NER) local y opcional como segundo detector de datos personales, medido
+   frente al detector actual de expresiones regulares.
+4. Un YAML por protocolo con un motor compartido, más un validador de protocolos y pruebas de aceptación por
+   protocolo.
+5. Integración con la ficha clínica mediante un flujo anonimizado de solo lectura; inicio de sesión único
+   (SSO) y roles en la app.

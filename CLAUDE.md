@@ -41,7 +41,7 @@ posible candidato, con evidencia textual literal. Apoya al médico; nunca decide
 - Prohibido usar etiquetas o IDs de nota dentro de la lógica de predicción.
 
 ## Convenciones de código
-- Código, nombres y commits en inglés; UI y documentos operativos en español de Chile.
+- Código, nombres y commits en inglés; UI, README y documentos operativos en español de Chile (DEC-023).
 - Python 3.11, tipado, funciones pequeñas, pydantic para modelos de salida.
 - Commits Conventional Commits, sin atribución automática (ver `.claude/settings.json`); el autor
   es el propietario del repo. Sin push sin autorización explícita.
