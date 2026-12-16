@@ -1,0 +1,12 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "deny": [
+      "Edit(data/input/**)",
+      "Write(data/input/**)"
+    ]
+  }
+}

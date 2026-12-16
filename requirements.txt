@@ -1,0 +1,10 @@
+# Runtime
+pandas>=2.2,<3
+numpy>=1.26
+pydantic>=2.7,<3
+PyYAML>=6.0
+scikit-learn>=1.5
+streamlit>=1.40
+plotly>=5.22
+# Tests
+pytest>=8.0

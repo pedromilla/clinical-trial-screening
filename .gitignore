@@ -1,0 +1,13 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.streamlit/secrets.toml
+.claude/settings.local.json
+
+# Data: original package and derived note-level outputs never go to git
+data/input/
+data/output/
+data/runtime/
+logs/
