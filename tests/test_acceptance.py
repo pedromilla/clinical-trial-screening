@@ -98,6 +98,20 @@ def _crit(outputs, nid, cid):
     return a, next(r for r in a["criteria"] if r["criterion_id"] == cid)
 
 
+@pytest.mark.integration
+def test_demo_snapshot_matches_pipeline_and_has_no_personal_data(outputs, originals):
+    """The versioned demo snapshot equals a fresh run and carries no personal data or note text (DEC-025)."""
+    demo = ROOT / "demo" / "output"
+    snap = json.loads((demo / "assessments.json").read_text(encoding="utf-8"))
+    key = lambda a: (a["nota_id"], a["outcome"], [(r["criterion_id"], r["status"], r["evidence"]) for r in a["criteria"]])
+    assert [key(a) for a in snap] == [key(a) for a in outputs["assessments"]]
+    assert json.loads((demo / "notices.json").read_text(encoding="utf-8")) == outputs["notices"]
+    secrets = set().union(*(redact(t).secrets for t in originals.values()))
+    blobs = [p.read_text(encoding="utf-8") for p in demo.glob("*.json")]
+    assert not any(s in b for s in secrets for b in blobs)
+    assert not any(text in b for text in originals.values() for b in blobs)
+
+
 @pytest.mark.acceptance
 def test_ca4_missing_hba1c_is_sin_informacion_and_revisar(outputs):
     ex = json.loads((INPUT / "ejemplos_aceptacion.json").read_text(encoding="utf-8"))["CA4"]

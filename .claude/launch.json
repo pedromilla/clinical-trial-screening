@@ -4,7 +4,7 @@
     {
       "name": "isec-app",
       "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "streamlit", "run", "app/Home.py", "--server.port", "8501"],
+      "runtimeArgs": ["-m", "streamlit", "run", "app/Home.py", "--server.port", "8501", "--server.address", "localhost"],
       "port": 8501
     }
   ]

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -13,9 +14,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from isec import audit  # noqa: E402
 from isec.config import load_protocol  # noqa: E402
 
-OUT = ROOT / "data" / "output"
+LIVE_OUT = ROOT / "data" / "output"
+DEMO_OUT = ROOT / "demo" / "output"
+# Public demo (DEC-025): without a local run, the app reads the versioned snapshot of protected outputs.
+DEMO = not (LIVE_OUT / "assessments.json").exists() and (DEMO_OUT / "assessments.json").exists()
+OUT = DEMO_OUT if DEMO else LIVE_OUT
 DB = ROOT / "data" / "runtime" / "audit.db"
 REPORTS = ROOT / "reports"
+JUNIT = next((p for p in (REPORTS / "junit.xml", ROOT / "demo" / "junit.xml") if p.exists()), REPORTS / "junit.xml")
 
 OUTCOME = {
     "posible_candidato": {"label": "Posible candidato", "icon": ":material/check_circle:", "color": "#0a7d1f", "bg": "#e6f4e9"},
@@ -80,6 +86,10 @@ def page_header(title: str, subtitle: str | None = None) -> None:
     st.info("**Preevaluación automática sobre datos 100 % ficticios.** No es un diagnóstico ni una decisión: "
             "la elegibilidad la determina exclusivamente el equipo médico. Nunca contactar pacientes desde esta herramienta.",
             icon=":material/info:")
+    if DEMO:
+        run = (read("run_manifest.json") or {}).get("timestamp_utc", "")[:10]
+        st.warning(f"**Demo pública con resultados precalculados** (procesados localmente el {run}). Las decisiones que "
+                   "registres son temporales: se borran cuando la app se reinicia.", icon=":material/science:")
 
 
 @st.cache_resource
@@ -99,6 +109,19 @@ def read(name: str):
     return load_json(name, path.stat().st_mtime)
 
 
+@st.cache_resource
+def seed_demo_notices() -> bool:
+    """Demo mode: register the precomputed notices once per process, as the local pipeline does."""
+    try:
+        for n in read("notices.json") or []:
+            audit.ensure_notice(DB, run_id=(read("run_manifest.json") or {}).get("run_id", "demo"),
+                                protocol_version=protocol().version, nota_id=n["nota_id"], paciente_id=n["paciente_id"],
+                                medico_id=n["medico_id"], proposed_outcome=n["outcome"])
+    except (sqlite3.Error, OSError, ValueError):
+        return False
+    return True
+
+
 def require_outputs() -> list[dict]:
     """Assessments or a clear empty state with the command to generate them."""
     data = read("assessments.json")
@@ -106,6 +129,8 @@ def require_outputs() -> list[dict]:
         st.info("Aún no hay resultados. Ejecuta el procesamiento local:")
         st.code(".venv\\Scripts\\python -m isec run", language="powershell")
         st.stop()
+    if DEMO and not seed_demo_notices():
+        st.warning("No se pudo preparar el registro temporal de avisos; las decisiones no se guardarán en esta sesión.")
     return data
 
 

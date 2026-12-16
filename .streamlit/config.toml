@@ -1,10 +1,10 @@
-# Local-only demo: no telemetry, no external calls.
+# No telemetry and no external calls. The bind address is not fixed here so the same file works on Streamlit
+# Community Cloud (DEC-025); local runs pass --server.address localhost (README, section 15).
 [browser]
 gatherUsageStats = false
 
 [server]
 headless = true
-address = "localhost"
 
 [client]
 toolbarMode = "minimal"

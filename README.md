@@ -124,6 +124,9 @@ La incertidumbre nunca se convierte en exclusión. Una cita no válida deja su c
   personales conocidos y de patrones de correo, teléfono y RUT. Un filtro de logging impide que el texto de
   las notas llegue a los logs.
 - `data/input/` es de solo lectura y está fuera de git; solo se registra su manifiesto SHA-256.
+- La demo pública (sección 15) muestra una instantánea de resultados ya protegidos, versionada en `demo/`: citas
+  literales de las notas ficticias, sin datos personales. El NLP nunca corre en la nube. En Streamlit Community
+  Cloud la plataforma fija algunas opciones propias, entre ellas las estadísticas de uso (DEC-025).
 - Hay pruebas que impiden importar módulos de red y que el código de predicción lea etiquetas o IDs de nota.
 
 ## 9. Comparación con el baseline
@@ -247,11 +250,21 @@ Copia el paquete del desafío en `data/input/`. Es de solo lectura y está fuera
 $env:PYTHONPATH = "src"
 .venv\Scripts\python -m isec run                         # 60 notas + evaluación → data/output/ (~4 s)
 .venv\Scripts\python -m pytest -q                        # unitarias, adversariales, aceptación
-.venv\Scripts\python -m streamlit run app/Home.py        # http://localhost:8501
+.venv\Scripts\python -m streamlit run app/Home.py --server.address localhost   # http://localhost:8501
 ```
 
 Opcional: `scripts/snapshot_metrics.py` (instantánea de métricas), `scripts/run_probes.py` (sondas fuera de
 vocabulario) y `scripts/profile_data.py` (perfil agregado de los datos).
+
+**Demo pública (Streamlit Community Cloud).** Archivo principal `app/Home.py`, Python 3.11. Sin una ejecución
+local, la app lee la instantánea de `demo/`, avisa que los resultados están precalculados y guarda las
+decisiones del médico solo hasta que la app se reinicia. Para actualizar la instantánea después de un cambio:
+
+```powershell
+.venv\Scripts\python -m isec run
+.venv\Scripts\python -m pytest -q --junitxml=reports/junit.xml
+.venv\Scripts\python scripts/export_demo.py      # se niega a exportar si hay fugas o pruebas fallidas
+```
 
 ## 16. Estructura del repositorio
 
@@ -265,6 +278,7 @@ tests/fixtures/                casos sintéticos y sondas fuera de vocabulario (
 docs/                          auditoría de datos, estrategia, arquitectura, decisiones, validación, ficha del modelo,
                                registro de revisiones, guion de la demo, estado del proyecto
 reports/                       métricas solo agregadas, resultados de las sondas y perfil de los datos
+demo/                          instantánea de resultados protegidos para la demo pública (DEC-025)
 .claude/                       agentes, skills y reglas del proyecto usados durante el desarrollo
 ```
 

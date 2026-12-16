@@ -1,0 +1,258 @@
+[
+  {
+    "nota_id": "NOTA-001",
+    "paciente_id": "PAC-301",
+    "medico_id": "MED-05",
+    "outcome": "posible_candidato",
+    "text": "PAC-301 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-002",
+    "paciente_id": "PAC-302",
+    "medico_id": "MED-01",
+    "outcome": "posible_candidato",
+    "text": "PAC-302 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-003",
+    "paciente_id": "PAC-303",
+    "medico_id": "MED-04",
+    "outcome": "posible_candidato",
+    "text": "PAC-303 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-006",
+    "paciente_id": "PAC-306",
+    "medico_id": "MED-03",
+    "outcome": "posible_candidato",
+    "text": "PAC-306 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-007",
+    "paciente_id": "PAC-307",
+    "medico_id": "MED-02",
+    "outcome": "posible_candidato",
+    "text": "PAC-307 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-010",
+    "paciente_id": "PAC-310",
+    "medico_id": "MED-05",
+    "outcome": "posible_candidato",
+    "text": "PAC-310 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-011",
+    "paciente_id": "PAC-311",
+    "medico_id": "MED-03",
+    "outcome": "posible_candidato",
+    "text": "PAC-311 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-013",
+    "paciente_id": "PAC-313",
+    "medico_id": "MED-03",
+    "outcome": "revisar",
+    "text": "PAC-313 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo, renal (VFG), insulina. Sin información: otro estudio. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 35
+  },
+  {
+    "nota_id": "NOTA-015",
+    "paciente_id": "PAC-315",
+    "medico_id": "MED-05",
+    "outcome": "revisar",
+    "text": "PAC-315 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina. Sin información: otro estudio. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-017",
+    "paciente_id": "PAC-317",
+    "medico_id": "MED-01",
+    "outcome": "revisar",
+    "text": "PAC-317 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: renal (VFG), insulina, otro estudio. Sin información: embarazo. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 35
+  },
+  {
+    "nota_id": "NOTA-019",
+    "paciente_id": "PAC-319",
+    "medico_id": "MED-05",
+    "outcome": "revisar",
+    "text": "PAC-319 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), otro estudio. Sin información: insulina. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-022",
+    "paciente_id": "PAC-322",
+    "medico_id": "MED-02",
+    "outcome": "posible_candidato",
+    "text": "PAC-322 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-023",
+    "paciente_id": "PAC-323",
+    "medico_id": "MED-03",
+    "outcome": "posible_candidato",
+    "text": "PAC-323 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo, renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-024",
+    "paciente_id": "PAC-324",
+    "medico_id": "MED-01",
+    "outcome": "revisar",
+    "text": "PAC-324 · EST-01: preevaluación «revisar» (E11). Cumple: edad, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: diagnóstico DM2 ≥ 1 año. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-025",
+    "paciente_id": "PAC-325",
+    "medico_id": "MED-06",
+    "outcome": "revisar",
+    "text": "PAC-325 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: HbA1c. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-029",
+    "paciente_id": "PAC-329",
+    "medico_id": "MED-01",
+    "outcome": "posible_candidato",
+    "text": "PAC-329 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo, renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-031",
+    "paciente_id": "PAC-331",
+    "medico_id": "MED-06",
+    "outcome": "posible_candidato",
+    "text": "PAC-331 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-032",
+    "paciente_id": "PAC-332",
+    "medico_id": "MED-01",
+    "outcome": "posible_candidato",
+    "text": "PAC-332 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo, renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-035",
+    "paciente_id": "PAC-335",
+    "medico_id": "MED-02",
+    "outcome": "posible_candidato",
+    "text": "PAC-335 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-036",
+    "paciente_id": "PAC-336",
+    "medico_id": "MED-05",
+    "outcome": "revisar",
+    "text": "PAC-336 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), insulina, otro estudio. Sin información: renal (VFG). Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-038",
+    "paciente_id": "PAC-338",
+    "medico_id": "MED-03",
+    "outcome": "posible_candidato",
+    "text": "PAC-338 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo, renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-039",
+    "paciente_id": "PAC-339",
+    "medico_id": "MED-05",
+    "outcome": "revisar",
+    "text": "PAC-339 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año. Exclusiones no detectadas: embarazo, renal (VFG), insulina, otro estudio. Sin información: HbA1c. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 35
+  },
+  {
+    "nota_id": "NOTA-040",
+    "paciente_id": "PAC-340",
+    "medico_id": "MED-06",
+    "outcome": "revisar",
+    "text": "PAC-340 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo, renal (VFG), otro estudio. Sin información: insulina. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 35
+  },
+  {
+    "nota_id": "NOTA-041",
+    "paciente_id": "PAC-341",
+    "medico_id": "MED-02",
+    "outcome": "posible_candidato",
+    "text": "PAC-341 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-043",
+    "paciente_id": "PAC-343",
+    "medico_id": "MED-05",
+    "outcome": "revisar",
+    "text": "PAC-343 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: renal (VFG), insulina, otro estudio. Sin información: embarazo. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 35
+  },
+  {
+    "nota_id": "NOTA-045",
+    "paciente_id": "PAC-345",
+    "medico_id": "MED-05",
+    "outcome": "revisar",
+    "text": "PAC-345 · EST-01: preevaluación «revisar» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), insulina, otro estudio. Sin información: renal (VFG). Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-049",
+    "paciente_id": "PAC-349",
+    "medico_id": "MED-03",
+    "outcome": "posible_candidato",
+    "text": "PAC-349 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo, renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  },
+  {
+    "nota_id": "NOTA-051",
+    "paciente_id": "PAC-351",
+    "medico_id": "MED-06",
+    "outcome": "posible_candidato",
+    "text": "PAC-351 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-052",
+    "paciente_id": "PAC-352",
+    "medico_id": "MED-04",
+    "outcome": "posible_candidato",
+    "text": "PAC-352 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-056",
+    "paciente_id": "PAC-356",
+    "medico_id": "MED-03",
+    "outcome": "posible_candidato",
+    "text": "PAC-356 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-057",
+    "paciente_id": "PAC-357",
+    "medico_id": "MED-01",
+    "outcome": "posible_candidato",
+    "text": "PAC-357 · EST-01: preevaluación «posible candidato» (E11). Cumple: edad, diagnóstico DM2 ≥ 1 año, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: ninguno. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 39
+  },
+  {
+    "nota_id": "NOTA-058",
+    "paciente_id": "PAC-358",
+    "medico_id": "MED-02",
+    "outcome": "revisar",
+    "text": "PAC-358 · EST-01: preevaluación «revisar» (E11). Cumple: edad, HbA1c. Exclusiones no detectadas: embarazo (no aplica), renal (VFG), insulina, otro estudio. Sin información: diagnóstico DM2 ≥ 1 año. Requiere revisión médica antes de decidir. No contactar al paciente.",
+    "word_count": 37
+  }
+]

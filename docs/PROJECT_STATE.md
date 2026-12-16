@@ -3,8 +3,8 @@
 Actualizado: 2026-12-16. Para retomar: leer este archivo, `git log --oneline`, `git status` y `docs/DECISION_LOG.md`.
 
 ## Etapa actual
-Etapas 0–9 cerradas y publicadas en GitHub (repositorio privado). Revisión contra el enunciado oficial: R1–R8 y CA1–CA7
-cumplidos; costo en el README, numeración oficial de CA2/CA3 (DEC-024) y demo de un error para el Build Day agregados.
+Etapas 0–9 cerradas. Revisión contra el enunciado oficial: R1–R8 y CA1–CA7 cumplidos. Preparando la entrega:
+repositorio público y demo pública en Streamlit Community Cloud con la instantánea de `demo/` (DEC-025).
 
 ## Etapas completadas
 | Etapa | Resultado | Commit |
@@ -25,7 +25,7 @@ DEC-001 arquitectura híbrida determinista · DEC-004 separación dev/test y con
 descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato` · DEC-022 negación posterior solo como sensibilidad · DEC-023 README en español · DEC-024 numeración oficial de CA.
 
 ## Pruebas ejecutadas (última corrida)
-- `pytest`: 222 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad).
+- `pytest`: 231 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad, instantánea de la demo).
 - Pipeline: 60 notas → 20 posibles candidatos / 12 revisar / 28 no candidatos; 32 avisos (máx. 39 palabras); 0 fugas; 410/410 citas válidas.
 - Evaluación (30 etiquetadas): 0/10 descartes erróneos frente a 5/10 del baseline; macro-F1 1,00 frente a 0,39.
 - Sondas fuera de vocabulario: 11/16 en v1.1 (5 fallas hacia el lado seguro).

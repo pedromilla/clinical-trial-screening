@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import DB, OUTCOME, REPORTS, audit, page_header, read
+from common import DB, JUNIT, OUTCOME, audit, page_header, read
 
 page_header("Privacidad y auditoría", "Solo conteos agregados: esta pantalla nunca muestra datos personales")
 P = read("privacy_report.json")
@@ -45,9 +45,9 @@ with right:
     st.dataframe(scan, use_container_width=True)
 
 st.subheader("Pruebas automatizadas")
-junit = REPORTS / "junit.xml"
-GROUPS = (("Datos personales (detección, redacción, fugas, logs)", ("pii", "privacy", "leak", "redact", "log_filter", "ca2", "persisted", "[p")),
-          ("Citas literales y sin datos personales", ("quote", "ca3", "literal")),
+junit = JUNIT
+GROUPS = (("Datos personales (detección, redacción, fugas, logs)", ("pii", "privacy", "leak", "redact", "log_filter", "ca3", "persisted", "[p")),
+          ("Citas literales y sin datos personales", ("quote", "ca2", "literal")),
           ("Sin llamadas de red ni servicios externos", ("network",)),
           ("Trazabilidad y registro append-only", ("audit", "traceability")))
 if junit.exists():
@@ -58,8 +58,11 @@ if junit.exists():
         failed = sum(1 for tc in cases if any(ch.tag in ("failure", "error") for ch in tc))
         rows.append({"Grupo de pruebas": label, "Pasaron": f"{len(cases) - failed}/{len(cases)}",
                      "Estado": "✔ todas pasaron" if cases and not failed else ("✖ hay fallas" if failed else "– sin pruebas")})
-    when = datetime.fromtimestamp(junit.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    total = int(root.find("testsuite").get("tests")) if root.find("testsuite") is not None else len(list(root.iter("testcase")))
+    suite = root if root.tag == "testsuite" else root.find("testsuite")
+    stamp = suite.get("timestamp") if suite is not None else None
+    ran = datetime.fromisoformat(stamp) if stamp else datetime.fromtimestamp(junit.stat().st_mtime, tz=timezone.utc)
+    when = (ran if ran.tzinfo else ran.astimezone()).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    total = int(suite.get("tests")) if suite is not None else len(list(root.iter("testcase")))
     st.caption(f"Última ejecución registrada: {when} · {total} pruebas en total en el proyecto.")
     st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
 else:

@@ -1,0 +1,548 @@
+{
+  "test_set": {
+    "n": 30,
+    "note_ids": [
+      "NOTA-003",
+      "NOTA-005",
+      "NOTA-006",
+      "NOTA-009",
+      "NOTA-010",
+      "NOTA-012",
+      "NOTA-014",
+      "NOTA-015",
+      "NOTA-017",
+      "NOTA-019",
+      "NOTA-020",
+      "NOTA-021",
+      "NOTA-022",
+      "NOTA-024",
+      "NOTA-025",
+      "NOTA-026",
+      "NOTA-027",
+      "NOTA-028",
+      "NOTA-032",
+      "NOTA-035",
+      "NOTA-038",
+      "NOTA-044",
+      "NOTA-045",
+      "NOTA-047",
+      "NOTA-049",
+      "NOTA-051",
+      "NOTA-052",
+      "NOTA-055",
+      "NOTA-059",
+      "NOTA-060"
+    ]
+  },
+  "system": {
+    "n": 30,
+    "candidates": 10,
+    "false_discards_of_candidates": 0,
+    "non_discard_recall": 1.0,
+    "non_discard_recall_ci95": [
+      0.722,
+      1.0
+    ],
+    "strict_candidate_recall": 1.0,
+    "strict_candidate_recall_ci95": [
+      0.722,
+      1.0
+    ],
+    "wrong_discards_total": 0,
+    "review_rate": 0.2,
+    "automatic_coverage": 0.8,
+    "accuracy": 1.0,
+    "accuracy_ci95": [
+      0.886,
+      1.0
+    ],
+    "macro_f1": 1.0,
+    "per_class": {
+      "posible_candidato": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 10
+      },
+      "revisar": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "no_candidato": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 14
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "posible_candidato",
+        "revisar",
+        "no_candidato"
+      ],
+      "rows_true_cols_pred": [
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          14
+        ]
+      ]
+    }
+  },
+  "baseline": {
+    "n": 30,
+    "candidates": 10,
+    "false_discards_of_candidates": 5,
+    "non_discard_recall": 0.5,
+    "non_discard_recall_ci95": [
+      0.237,
+      0.763
+    ],
+    "strict_candidate_recall": 0.5,
+    "strict_candidate_recall_ci95": [
+      0.237,
+      0.763
+    ],
+    "wrong_discards_total": 5,
+    "review_rate": 0.067,
+    "automatic_coverage": 0.933,
+    "accuracy": 0.433,
+    "accuracy_ci95": [
+      0.274,
+      0.608
+    ],
+    "macro_f1": 0.391,
+    "per_class": {
+      "posible_candidato": {
+        "precision": 0.312,
+        "recall": 0.5,
+        "f1": 0.385,
+        "support": 10
+      },
+      "revisar": {
+        "precision": 0.5,
+        "recall": 0.167,
+        "f1": 0.25,
+        "support": 6
+      },
+      "no_candidato": {
+        "precision": 0.583,
+        "recall": 0.5,
+        "f1": 0.538,
+        "support": 14
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "posible_candidato",
+        "revisar",
+        "no_candidato"
+      ],
+      "rows_true_cols_pred": [
+        [
+          5,
+          0,
+          5
+        ],
+        [
+          5,
+          1,
+          0
+        ],
+        [
+          6,
+          1,
+          7
+        ]
+      ]
+    }
+  },
+  "per_criterion": {
+    "INC_AGE": {
+      "label_column": "edad",
+      "n": 30,
+      "agreement": 1.0,
+      "mismatches": [],
+      "confusion": {
+        "labels": [
+          "cumple",
+          "no_cumple",
+          "sin_informacion",
+          "no_aplica"
+        ],
+        "rows_true_cols_pred": [
+          [
+            27,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "INC_DX": {
+      "label_column": "diagnostico",
+      "n": 30,
+      "agreement": 1.0,
+      "mismatches": [],
+      "confusion": {
+        "labels": [
+          "cumple",
+          "no_cumple",
+          "sin_informacion",
+          "no_aplica"
+        ],
+        "rows_true_cols_pred": [
+          [
+            26,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "INC_HBA1C": {
+      "label_column": "hba1c",
+      "n": 30,
+      "agreement": 1.0,
+      "mismatches": [],
+      "confusion": {
+        "labels": [
+          "cumple",
+          "no_cumple",
+          "sin_informacion",
+          "no_aplica"
+        ],
+        "rows_true_cols_pred": [
+          [
+            27,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "EXC_PREG": {
+      "label_column": "embarazo",
+      "n": 30,
+      "agreement": 1.0,
+      "mismatches": [],
+      "confusion": {
+        "labels": [
+          "cumple",
+          "no_cumple",
+          "sin_informacion",
+          "no_aplica"
+        ],
+        "rows_true_cols_pred": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            22
+          ]
+        ]
+      }
+    },
+    "EXC_RENAL": {
+      "label_column": "renal",
+      "n": 30,
+      "agreement": 1.0,
+      "mismatches": [],
+      "confusion": {
+        "labels": [
+          "cumple",
+          "no_cumple",
+          "sin_informacion",
+          "no_aplica"
+        ],
+        "rows_true_cols_pred": [
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "EXC_INSULIN": {
+      "label_column": "insulina",
+      "n": 30,
+      "agreement": 1.0,
+      "mismatches": [],
+      "confusion": {
+        "labels": [
+          "cumple",
+          "no_cumple",
+          "sin_informacion",
+          "no_aplica"
+        ],
+        "rows_true_cols_pred": [
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "EXC_STUDY": {
+      "label_column": "otro_estudio",
+      "n": 30,
+      "agreement": 1.0,
+      "mismatches": [],
+      "confusion": {
+        "labels": [
+          "cumple",
+          "no_cumple",
+          "sin_informacion",
+          "no_aplica"
+        ],
+        "rows_true_cols_pred": [
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "errors": [],
+  "baseline_errors": [
+    {
+      "nota_id": "NOTA-005",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-009",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-014",
+      "expected": "no_candidato",
+      "predicted": "revisar"
+    },
+    {
+      "nota_id": "NOTA-015",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-017",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-019",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-024",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-032",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-035",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-038",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-044",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-045",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-047",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-049",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-052",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-059",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-060",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    }
+  ],
+  "evidence": {
+    "text_quotes": 205,
+    "valid": 205,
+    "valid_rate": 1.0
+  }
+}

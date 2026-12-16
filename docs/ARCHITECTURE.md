@@ -85,6 +85,9 @@ nuevo; un tipo de criterio nuevo requiere un extractor nuevo con sus pruebas.
 - `logs/isec.log`: solo IDs, estados y conteos; filtro de logging que redacta patrones de PII.
 - Minimización (DEC-018): ni el texto original ni el protegido se escriben a disco; `assessments.json` guarda
   solo citas validadas, valores extraídos y estados. La app no lee `data/input/`.
+- Demo pública (DEC-025): `scripts/export_demo.py` copia a `demo/` las salidas protegidas que lee la app, solo si la
+  ejecución reportó 0 fugas y las pruebas pasaron. Sin `data/output/`, la app usa esa instantánea y un registro de
+  decisiones temporal.
 
 ## Tecnologías
 Python 3.11, pandas, pydantic 2, PyYAML, scikit-learn (solo métricas), Streamlit, Plotly, pytest.

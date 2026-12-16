@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216T232444Z-4bb61d",
+  "timestamp_utc": "2026-12-16T23:24:47+00:00",
+  "git_commit": "b2044fdae20dea0035834623253ae4c0d24fd6ae",
+  "protocol_id": "EST-01",
+  "protocol_version": "1.0.0",
+  "protocol_sha256": "8b3908ee25f4897c0f306e9e8a5f25aaf034013fc054c5a491337456d21c8027",
+  "reference_date": "2026-12-16",
+  "inputs_sha256": {
+    "codigos_n231/sexo_biologico_v1.0.0.csv": "8b5af077e0573bb1e4ef48e727d641f9748355af38563a1705ef49b9cd4f9a14",
+    "codigos_n231/tipo_identificador_v1.0.0.csv": "d53be323205ff45dcfae7d8b4f4ea4ed49dce463562fab0a2c2e2008004ffa80",
+    "CODIGOS_N231.md": "1a8639ec4d825047d0ef13d7e9a8d036d0287979419eece143c64de5d5d5867b",
+    "criterios_EST-01.md": "e83623648fb238505e8142fbdc527342d7ee51235b6572319ad8591233c8aabb",
+    "ejemplos_aceptacion.json": "4103b7252f29219c39d405c549ff229918e3f28cb355842719d1c071ffdc1fb3",
+    "etiquetas.csv": "0a1d52e7dd3af0be781fa5aebb1b2a81a23cdfbed7c6cbc9190658176af4b9c2",
+    "LEEME.txt": "83cac0b0b7c056b05fb352717c489a71e7624cbaf4f94d93a9adaae27c4c2048",
+    "notas_clinicas.csv": "66820543a730d5d15b6eb99ee32b05ff32adb398699219b7e0dbfca2db15c25c"
+  },
+  "subset": "all",
+  "notes_processed": 60,
+  "schema_errors": [],
+  "processing_seconds": 0.858,
+  "outcomes": {
+    "posible_candidato": 20,
+    "no_candidato": 28,
+    "revisar": 12
+  },
+  "notices": 32,
+  "evaluated": true
+}

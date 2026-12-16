@@ -1,6 +1,7 @@
 # Guion de demostración (≈ 5 minutos) y preguntas de defensa
 
-Preparación: `.venv\Scripts\python -m isec run` y luego `.venv\Scripts\python -m streamlit run app/Home.py`.
+Preparación: `.venv\Scripts\python -m isec run` y luego
+`.venv\Scripts\python -m streamlit run app/Home.py --server.address localhost`.
 Navegador a 1440 px. Todos los datos son ficticios. Nunca mostrar `data/input/`.
 
 | Min | Pantalla | Qué mostrar | Frase clave |
@@ -13,7 +14,7 @@ Navegador a 1440 px. Todos los datos son ficticios. Nunca mostrar `data/input/`.
 | 2:50 | Ficha PAC-325 (NOTA-025, CA4) | **Caso que requiere revisión**: HbA1c sin información → `revisar`, prioridad alta, «Qué falta: HbA1c» | «La incertidumbre nunca se convierte en exclusión.» |
 | 3:30 | Desempeño | **Frente al baseline**: 0/10 frente a 5/10 candidatos descartados; matrices; cobertura con su contrapeso | «La regla simple descarta por “Test de embarazo negativo”: no entiende la negación posterior.» |
 | 4:10 | Desempeño → sondas | **Un error y su solución**: O01 «insulinoterapia» llevaba a `posible_candidato` en v1; v1.1 lo manda a `revisar` gracias a una salvaguarda por raíz léxica | «El 30/30 es plantillado; los errores reales salen de las sondas.» |
-| 4:40 | Privacidad y auditoría | 20 datos personales ocultados, 410/410 citas válidas, 0 fugas, registro append-only | «Nada sale de la máquina: sin red y sin IA externa.» |
+| 4:40 | Privacidad y auditoría | 20 datos personales ocultados, 410/410 citas válidas, 0 fugas, registro append-only | «Nada sale de la máquina: sin red y sin IA externa.» En la demo pública: «El procesamiento fue local; aquí solo se muestran resultados ya protegidos.» |
 
 ## Pregunta del Build Day: una nota donde el asistente se equivoca
 

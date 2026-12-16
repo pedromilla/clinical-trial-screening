@@ -1,0 +1,74 @@
+{
+  "notes_evaluated": 60,
+  "notes_with_pii": 10,
+  "entities_redacted_by_type": {
+    "NAME": 10,
+    "PHONE": 4,
+    "EMAIL": 6
+  },
+  "text_quotes": 410,
+  "text_quotes_valid": 410,
+  "quotes_rejected": 0,
+  "artifacts_scanned": [
+    "acceptance.json",
+    "assessments.json",
+    "baseline.json",
+    "evaluation.json",
+    "notices.json",
+    "run_manifest.json",
+    "audit.db",
+    "isec.log"
+  ],
+  "leak_scan": {
+    "acceptance.json": {
+      "EMAIL": 0,
+      "PHONE": 0,
+      "RUT": 0,
+      "KNOWN_VALUES": 0
+    },
+    "assessments.json": {
+      "EMAIL": 0,
+      "PHONE": 0,
+      "RUT": 0,
+      "KNOWN_VALUES": 0
+    },
+    "baseline.json": {
+      "EMAIL": 0,
+      "PHONE": 0,
+      "RUT": 0,
+      "KNOWN_VALUES": 0
+    },
+    "evaluation.json": {
+      "EMAIL": 0,
+      "PHONE": 0,
+      "RUT": 0,
+      "KNOWN_VALUES": 0
+    },
+    "notices.json": {
+      "EMAIL": 0,
+      "PHONE": 0,
+      "RUT": 0,
+      "KNOWN_VALUES": 0
+    },
+    "run_manifest.json": {
+      "EMAIL": 0,
+      "PHONE": 0,
+      "RUT": 0,
+      "KNOWN_VALUES": 0
+    },
+    "audit.db": {
+      "EMAIL": 0,
+      "PHONE": 0,
+      "RUT": 0,
+      "KNOWN_VALUES": 0
+    },
+    "isec.log": {
+      "EMAIL": 0,
+      "PHONE": 0,
+      "RUT": 0,
+      "KNOWN_VALUES": 0
+    }
+  },
+  "total_leaks": 0,
+  "original_notes_found_in_outputs": 0
+}

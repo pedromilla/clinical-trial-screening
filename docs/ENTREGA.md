@@ -3,7 +3,7 @@
 | Campo | Qué poner |
 |---|---|
 | URL de repositorio | `https://github.com/pedromilla/clinical-trial-screening` (debe ser público o el evaluador no podrá abrirlo) |
-| URL de demo desplegada | La URL de Streamlit Community Cloud, una vez desplegada y verificada |
+| URL de demo desplegada | La URL de Streamlit Community Cloud, una vez desplegada y verificada (DEC-025) |
 | Archivo ZIP | No es necesario si el repositorio es público |
 | README: decisiones técnicas y uso de IA | El texto de abajo, completando la línea marcada con [COMPLETAR] |
 
