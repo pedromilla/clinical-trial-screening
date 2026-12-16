@@ -56,7 +56,7 @@ def test_note_date():
     ("RUT 12.345.678-5", "RUT"),
     ("rut 7654321-K", "RUT"),
     ("Datos de contacto: Juana Pérez Rojas, teléfono", "NAME"),
-])
+], ids=["email", "phone", "rut_dotted", "rut_plain", "name_after_cue"])  # neutral ids: no PII in test reports
 def test_detects_each_pii_type(text, kind):
     assert kind in {s.kind for s in detect_pii(text)}
 
@@ -104,7 +104,9 @@ def test_no_network_imports_in_package_or_app():
 def test_prediction_code_has_no_label_or_note_specific_logic():
     """Leakage guard: prediction modules never read labels nor mention specific note IDs."""
     import re
-    for name in ("extractors.py", "engine.py", "text.py", "temporal.py", "privacy.py", "evidence.py", "baseline.py"):
+    # pipeline.py is excluded on purpose: it loads labels, but only for evaluation after every prediction is made.
+    for name in ("extractors.py", "engine.py", "text.py", "temporal.py", "privacy.py", "evidence.py", "baseline.py",
+                 "config.py", "notices.py", "models.py"):
         src = (ROOT / "src" / "isec" / name).read_text(encoding="utf-8")
         assert "etiquetas" not in src and not re.search(r"NOTA-\d{3}", src), name
     assert not re.search(r"NOTA-\d{3}", (ROOT / "config" / "protocols" / "EST-01.yaml").read_text(encoding="utf-8"))

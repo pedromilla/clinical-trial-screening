@@ -1,0 +1,39 @@
+# Estado del proyecto ISEC
+
+Actualizado: 2026-12-16. Para retomar: leer este archivo, `git log --oneline`, `git status` y `docs/DECISION_LOG.md`.
+
+## Etapa actual
+Etapas 0–9 cerradas en local. Falta la decisión del usuario sobre 2 puntos de dominio y la autorización para cualquier push.
+
+## Etapas completadas
+| Etapa | Resultado | Commit |
+|---|---|---|
+| 0 Ecosistema | CLAUDE.md, 3 reglas, 5 skills, 5 agentes de solo lectura, attribution desactivada | `7e98651` |
+| 1 Auditoría de datos | `DATA_AUDIT.md` + `scripts/profile_data.py` | `7b207c9` |
+| 2 Estrategia | MECE, FODA/TOWS, comparación ponderada, escenarios A–D; `ARCHITECTURE.md`, `DECISION_LOG.md` | `94734e4` |
+| 3–4 NLP y motor | Paquete `src/isec/`, protocolo YAML, avisos, auditoría SQLite; v1 congelado | `c6bb0ad` |
+| R2 + v1.1 | 14 hallazgos NLP + privacidad corregidos, casos R01–R20 | `e4b0842` |
+| 5 Evaluación | `VALIDATION_REPORT.md`, `reports/metrics_v1*.json`, sondas v1/v1.1 | este hito |
+| 6 App | 5 pantallas Streamlit verificadas en el navegador a 1440 px; mejoras de R4 | este hito |
+| 7–9 Calidad y docs | README (18 secciones), MODEL_CARD, DEMO_SCRIPT, REVIEW_LOG, R3 y R4 consolidadas | este hito |
+
+## Decisiones relevantes
+DEC-001 arquitectura híbrida determinista · DEC-004 separación dev/test y congelamiento · DEC-013 métrica principal =
+descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados.
+
+## Pruebas ejecutadas (última corrida)
+- `pytest`: 220 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad).
+- Pipeline: 60 notas → 20 posibles candidatos / 12 revisar / 28 no candidatos; 32 avisos (máx. 39 palabras); 0 fugas; 410/410 citas válidas.
+- Evaluación (30 etiquetadas): 0/10 descartes erróneos frente a 5/10 del baseline; macro-F1 1,00 frente a 0,39.
+- Sondas fuera de vocabulario: 11/16 en v1.1 (5 fallas hacia el lado seguro).
+- App: las 5 pantallas cargan; el registro de la decisión y el bloqueo de duplicados se verificaron en el navegador.
+
+## Problemas pendientes
+1. **Dominio (usuario):** ¿puede el médico objetar un `no_candidato` desde la ficha? (DEC-021)
+2. **Método (usuario):** ¿agregar la regla con negación posterior como segundo baseline formal?
+3. Medios abiertos de R4: criterios resueltos compactos, botón «Abrir ficha».
+4. Riesgo residual de PII: nombre de un pariente en minúscula sin disparador.
+5. Léxico: «glicada», «Pcte. masculino», «ensayos», «cursando N semanas» (sondas O03, O04, O06, O07).
+
+## Próximo paso
+Respuesta del usuario a los puntos 1–2; luego, si lo autoriza, publicar el repositorio (push) sin `data/`.

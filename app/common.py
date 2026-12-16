@@ -76,9 +76,9 @@ def page_header(title: str, subtitle: str | None = None) -> None:
     st.title(title)
     if subtitle:
         st.caption(subtitle)
-    st.warning("**Preevaluación automática sobre datos 100 % ficticios.** No es un diagnóstico ni una decisión: "
-               "la elegibilidad la determina exclusivamente el equipo médico. Nunca contactar pacientes desde esta herramienta.",
-               icon=":material/info:")
+    st.info("**Preevaluación automática sobre datos 100 % ficticios.** No es un diagnóstico ni una decisión: "
+            "la elegibilidad la determina exclusivamente el equipo médico. Nunca contactar pacientes desde esta herramienta.",
+            icon=":material/info:")
 
 
 @st.cache_resource

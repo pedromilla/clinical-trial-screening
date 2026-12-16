@@ -82,6 +82,8 @@ nuevo; un tipo de criterio nuevo requiere un extractor nuevo con sus pruebas.
   `run_manifest.json` (run_id, hora UTC, commit git, hash del protocolo y de las entradas).
 - `data/runtime/audit.db` (SQLite): eventos de aviso y acciones del médico.
 - `logs/isec.log`: solo IDs, estados y conteos; filtro de logging que redacta patrones de PII.
+- Minimización (DEC-018): ni el texto original ni el protegido se escriben a disco; `assessments.json` guarda
+  solo citas validadas, valores extraídos y estados. La app no lee `data/input/`.
 
 ## Tecnologías
 Python 3.11, pandas, pydantic 2, PyYAML, scikit-learn (solo métricas), Streamlit, Plotly, pytest.

@@ -11,3 +11,6 @@ data/input/
 data/output/
 data/runtime/
 logs/
+
+# Test run artifacts
+reports/junit.xml

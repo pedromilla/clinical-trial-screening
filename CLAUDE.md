@@ -68,3 +68,7 @@ posible candidato, con evidencia textual literal. Apoya al médico; nunca decide
 
 ## Estado (≤ 10 líneas, actualizar al cerrar cada hito)
 - 2026-12-16 Hito 0: ecosistema de agentes y estructura creados.
+- Hitos 1–4: auditoría, estrategia, motor v1 congelado (`c6bb0ad`), v1.1 tras R2 (`e4b0842`).
+- Hitos 5–9: evaluación (0/10 descartes vs 5/10 baseline), app de 5 pantallas, R3/R4, README y docs.
+- 220 pruebas en verde. Pendiente: decisión de dominio DEC-021 y baseline con negación posterior.
+- Detalle vivo en `docs/PROJECT_STATE.md`; revisiones en `docs/REVIEW_LOG.md`.
