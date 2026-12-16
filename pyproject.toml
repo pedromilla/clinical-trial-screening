@@ -1,0 +1,18 @@
+[project]
+name = "isec"
+version = "1.0.0"
+description = "Clinical trial pre-screening assistant (EST-01, fictitious data)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+  "unit: single function",
+  "integration: full pipeline on the real package",
+  "acceptance: CA1-CA7",
+  "adversarial: synthetic cases (not part of the original package)",
+]

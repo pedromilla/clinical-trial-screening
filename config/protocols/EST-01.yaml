@@ -1,0 +1,145 @@
+# Protocol definition for the fictitious study EST-01.
+# Source: data/input/criterios_EST-01.md. Do not add criteria or clinical rules not in the source.
+protocol_id: EST-01
+version: 1.0.0
+title: "Estudio ficticio EST-01 — diabetes mellitus tipo 2"
+source_document: criterios_EST-01.md
+reference_date: "2026-12-16"
+icd10:
+  code: E11
+  label: "Diabetes mellitus tipo 2"
+
+criteria:
+  - id: INC_AGE
+    type: inclusion
+    label_column: edad
+    display: "Edad 40–75 años"
+    short: "edad"
+    min: 40
+    max: 75
+    unit: "años"
+  - id: INC_DX
+    type: inclusion
+    label_column: diagnostico
+    display: "DM2 diagnosticada hace ≥ 1 año"
+    short: "diagnóstico DM2 ≥ 1 año"
+    min_years: 1
+  - id: INC_HBA1C
+    type: inclusion
+    label_column: hba1c
+    display: "HbA1c 7,5–10,0 %"
+    short: "HbA1c"
+    min: 7.5
+    max: 10.0
+    unit: "%"
+    plausible_range: [3.0, 20.0]   # accept a value without "%" only inside this range
+  - id: EXC_PREG
+    type: exclusion
+    label_column: embarazo
+    display: "Embarazo"
+    short: "embarazo"
+    not_applicable_if:
+      sex: hombre
+      age_over: 50
+  - id: EXC_RENAL
+    type: exclusion
+    label_column: renal
+    display: "Insuficiencia renal grave (VFG < 30 mL/min)"
+    short: "renal (VFG)"
+    below: 30
+    unit: "mL/min"
+    plausible_range: [1, 200]
+  - id: EXC_INSULIN
+    type: exclusion
+    label_column: insulina
+    display: "Uso de insulina"
+    short: "insulina"
+  - id: EXC_STUDY
+    type: exclusion
+    label_column: otro_estudio
+    display: "Otro estudio clínico en los últimos 6 meses"
+    short: "otro estudio"
+    window_months: 6
+
+# Mapping from the evaluation labels (etiquetas.csv) to system vocabulary.
+label_mapping:
+  outcome:
+    candidato: posible_candidato
+    no_candidato: no_candidato
+    revisar: revisar
+  status:
+    cumple: cumple
+    no_cumple: no_cumple
+    sin_info: sin_informacion
+    no_aplica: no_aplica
+
+notice:
+  max_words: 60
+  notify_outcomes: [posible_candidato, revisar]
+
+# Interpretive assumptions (not written in the protocol; documented in docs/DECISION_LOG.md).
+assumptions:
+  - id: A1
+    text: "Límites inclusivos: edad 40 y 75 cumplen; HbA1c 7,5 y 10,0 cumplen; VFG 30 no es < 30."
+  - id: A2
+    text: "Fechas de mes o año se evalúan como intervalo; si el intervalo cruza el umbral → sin_informacion (DEC-005)."
+  - id: A3
+    text: "«Hace N» se ancla a la fecha del control y se trata como intervalo [N − 0,5; N + 0,5] (DEC-006)."
+  - id: A4
+    text: "HbA1c sin unidad se acepta como % solo dentro de plausible_range (DEC-010)."
+  - id: A5
+    text: "Lista de medicamentos sin insulina y sin «otros/etc.» = evidencia de no uso (DEC-007)."
+  - id: A6
+    text: "Insulina suspendida o histórica, embarazo previo y estudio sin fecha de término → sin_informacion (DEC-008)."
+  - id: A7
+    text: "Embarazo: hombre (estructurado y texto concordantes) o edad > 50 → no_aplica; si falta la edad, una afirmación de embarazo queda sin_informacion."
+  - id: A8
+    text: "Solo cuenta lo atribuido al paciente; menciones de familiares o pareja se ignoran."
+
+# Lexicon: normalized (lowercase, no accents). Extend here, not in code.
+lexicon:
+  negation_pre: ["no", "sin", "niega", "nunca", "tampoco", "ni", "ninguno", "ninguna", "no refiere", "ausencia de", "se descarto", "descartado", "descartada"]
+  negation_post: ["negativo", "negativa", "(-)", "descartado", "descartada", ": no", ": negativo"]
+  uncertain: ["no se descarta", "no descarta", "a descartar", "para descartar", "descartar", "sospecha", "posible", "probable",
+              "en estudio", "por confirmar", "a confirmar", "fum atrasada", "dudoso", "dudosa"]
+  irrealis: ["iniciar", "inicio de", "evaluar", "evalua", "evaluara", "considerar", "considera", "si requiere", "en caso de",
+             "se planifica", "plan de", "eventual", "eventualmente", "podria", "invitado a", "invitada a", "se ofrece"]
+  historical: ["suspendio", "suspendida", "suspendido", "suspende", "previo", "previa", "previos", "previas", "previamente",
+               "anteriormente", "antiguo", "antigua", "dejo", "abandono", "utilizo", "recibio", "hasta"]
+  scope_breakers: [" pero ", " sino ", " aunque ", " sin embargo ", ";", " y luego "]
+  family: ["madre", "padre", "hijo", "hija", "hijos", "hermano", "hermana", "esposo", "esposa", "pareja", "conyuge",
+           "familiar", "familiares", "abuelo", "abuela", "tio", "tia", "antecedente familiar", "antecedentes familiares"]
+  dm2: ["diabetes mellitus tipo 2", "diabetes mellitus tipo ii", "diabetes tipo 2", "diabetes tipo ii",
+        "dm tipo 2", "dm tipo ii", "dm2", "dmt2", "dm 2", "dm ii", "diabetes mellitus 2", "dm2 no insulinorrequirente"]
+  dm_other: ["diabetes mellitus tipo 1", "diabetes tipo 1", "dm tipo 1", "dm1", "diabetes gestacional", "lada",
+             "prediabetes", "intolerancia a la glucosa"]
+  dx_date_cues: ["diagnosticada", "diagnosticado", "diagnostico", "dx", "desde", "debut", "de evolucion", "hace"]
+  hba1c: ["hemoglobina glicosilada", "hemoglobina glicada", "hb glicosilada", "hb glicada", "hba1c", "hb a1c", "hba 1c", "a1c"]
+  target_cues: ["meta", "objetivo", "ideal", "lograr", "bajo", "menor a", "menor que", "<", "≤"]
+  vfg: ["velocidad de filtracion glomerular", "tasa de filtracion glomerular", "filtracion glomerular", "vfg", "tfg", "tfge", "vfge", "egfr"]
+  renal_severe_text: ["insuficiencia renal cronica grave", "insuficiencia renal grave", "erc etapa 4", "erc etapa 5",
+                      "erc estadio 4", "erc estadio 5", "erc 4", "erc 5", "peritoneodialisis", "hemodialisis", "dialisis"]
+  renal_other_text: ["insuficiencia renal", "enfermedad renal cronica", "clearance de creatinina", "clcr", "creatinina"]
+  insulin: ["bomba de insulina", "insulina cristalina", "insulinorrequirente", "insulinizado", "insulinizada", "insulina",
+            "glargina", "detemir", "degludec", "nph", "lispro", "aspart", "glulisina",
+            "lantus", "levemir", "tresiba", "toujeo", "humalog", "novorapid", "apidra"]
+  insulin_false_friends: ["resistencia a la insulina", "insulinorresistencia", "insulino resistencia", "sensibilidad a la insulina",
+                          "insulinemia", "secrecion de insulina", "peptido c", "homa", "no insulinorrequirente"]
+  med_list_headers: ["tratamiento farmacologico", "tratamiento actual", "medicacion actual", "medicamentos", "medicacion",
+                     "farmacos", "terapia actual"]
+  med_list_open: ["otros", "etc", "entre otros", "y demas"]
+  pregnancy: ["semanas de gestacion", "cursa embarazo", "embarazada", "embarazo", "gestacion", "gestante"]
+  pregnancy_test: ["test de embarazo", "prueba de embarazo", "beta hcg", "b-hcg", "bhcg", "subunidad beta"]
+  pregnancy_false_friends: ["embarazos previos", "embarazo previo", "antecedente de embarazo", "partos", "puerperio",
+                            "lactancia", "desea embarazo", "planifica embarazo", "deseo de embarazo"]
+  study_terms: ["protocolo de investigacion", "ensayos clinicos", "ensayo clinico", "estudios clinicos", "estudio clinico",
+                "investigacion clinica", "otros estudios", "otro estudio", "un estudio", "el estudio", "estudios", "estudio", "ensayo"]
+  study_verbs: ["participando", "participacion", "participa", "participo", "enrolado", "enrolada", "reclutado", "reclutada",
+                "incluido en", "incluida en"]
+  study_past: ["participo", "termino", "finalizo", "concluyo", "completo", "hasta", "salio", "egreso"]
+  study_current: ["actualmente", "en curso", "vigente", "activo", "activa", "participa", "participando"]
+  study_false_friends: ["estudio de imagen", "estudio de laboratorio", "estudio radiologico", "estudio ecografico",
+                        "estudio de fondo de ojo", "estudios de rutina", "estudio complementario", "en estudio",
+                        "este estudio", "est-01"]
+  sex_male: ["hombre", "masculino", "varon"]
+  sex_female: ["mujer", "femenino"]

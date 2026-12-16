@@ -1,0 +1,81 @@
+# SYNTHETIC adversarial cases written for testing. NOT part of the original package and never
+# mixed with its metrics. All names, phones, emails and RUTs below are invented (invalid DV).
+# Each case starts from `base` and applies `replace` (old → new) and/or `append` sentences.
+base: >-
+  Control ambulatorio del 2 de diciembre de 2026. Paciente hombre de 58 años.
+  Antecedentes: Diabetes mellitus tipo 2 diagnosticada en marzo de 2020, hipertensión arterial.
+  Exámenes recientes: HbA1c 8,4 %, colesterol LDL 90 mg/dL.
+  Función renal: creatinina 1,0 mg/dL, VFG estimada 72 mL/min.
+  Medicamentos: metformina 850 mg cada 12 horas, losartán 50 mg diarios.
+  No usa insulina. No participa en otros estudios clínicos.
+base_sex: 1
+base_expect: {outcome: posible_candidato}
+
+cases:
+  # ---------------- B: uncertainty, abbreviations, units, missing data
+  - {id: B01, cat: falta_informacion, replace: [["HbA1c 8,4 %, colesterol", "colesterol"]], expect: {INC_HBA1C: sin_informacion, outcome: revisar}}
+  - {id: B02, cat: abreviatura_sin_unidad, replace: [["HbA1c 8,4 %", "hemoglobina glicosilada 8,4"]], expect: {INC_HBA1C: cumple, outcome: posible_candidato}}
+  - {id: B03, cat: decimal_punto, replace: [["HbA1c 8,4 %", "HbA1c: 8.1%"]], expect: {INC_HBA1C: cumple}}
+  - {id: B04, cat: unidad_distinta, replace: [["HbA1c 8,4 %", "HbA1c 68 mmol/mol"]], expect: {INC_HBA1C: sin_informacion, outcome: revisar}}
+  - {id: B05, cat: meta_no_es_valor, replace: [["HbA1c 8,4 %, colesterol", "colesterol"]], append: ["Se fija meta de HbA1c menor a 7 %."], expect: {INC_HBA1C: sin_informacion, outcome: revisar}}
+  - {id: B06, cat: meta_y_valor, append: ["Meta de HbA1c bajo 7 % en un año."], expect: {INC_HBA1C: cumple, outcome: posible_candidato}}
+  - {id: B07, cat: abreviatura, replace: [["Diabetes mellitus tipo 2 diagnosticada en marzo de 2020", "DM2 desde 2015"]], expect: {INC_DX: cumple}}
+  - {id: B08, cat: temporal_relativa, replace: [["Diabetes mellitus tipo 2 diagnosticada en marzo de 2020", "DM2 de 3 años de evolución"]], expect: {INC_DX: cumple}}
+  - {id: B09, cat: temporal_limite, replace: [["diagnosticada en marzo de 2020", "diagnosticada hace 1 año"]], expect: {INC_DX: sin_informacion, outcome: revisar}}
+  - {id: B10, cat: temporal_limite, replace: [["marzo de 2020", "diciembre de 2025"]], expect: {INC_DX: sin_informacion, outcome: revisar}}
+  - {id: B11, cat: valor_fuera_rango, replace: [["marzo de 2020", "octubre de 2026"]], expect: {INC_DX: no_cumple, outcome: no_candidato}}
+  - {id: B12, cat: solo_creatinina, replace: [["creatinina 1,0 mg/dL, VFG estimada 72 mL/min", "creatinina 1,0 mg/dL"]], expect: {EXC_RENAL: sin_informacion, outcome: revisar}}
+  - {id: B13, cat: falta_informacion, replace: [["Paciente hombre de 58 años.", "Paciente hombre."]], expect: {INC_AGE: sin_informacion, outcome: revisar}}
+  - {id: B14, cat: operador, replace: [["VFG estimada 72 mL/min", "VFG >60 mL/min/1,73 m2"]], expect: {EXC_RENAL: no_cumple}}
+  - {id: B15, cat: limite_inclusivo, replace: [["de 58 años", "de 75 años"]], expect: {INC_AGE: cumple}}
+  - {id: B16, cat: valor_fuera_rango, replace: [["de 58 años", "de 39 años"]], expect: {INC_AGE: no_cumple, outcome: no_candidato}}
+  - {id: B17, cat: limite_inclusivo, replace: [["HbA1c 8,4 %", "HbA1c 10,0 %"]], expect: {INC_HBA1C: cumple}}
+  - {id: B18, cat: valor_fuera_rango, replace: [["HbA1c 8,4 %", "HbA1c 10,1 %"]], expect: {INC_HBA1C: no_cumple, outcome: no_candidato}}
+  - {id: B19, cat: limite_estricto, replace: [["VFG estimada 72", "VFG estimada 30"]], expect: {EXC_RENAL: no_cumple}}
+  - {id: B20, cat: valor_sin_unidad_implausible, replace: [["HbA1c 8,4 %", "HbA1c 84"]], expect: {INC_HBA1C: sin_informacion}}
+  - {id: B21, cat: edad_vs_evolucion, replace: [["Paciente hombre de 58 años.", "Paciente hombre de 58 años, con 10 años de diabetes."]], expect: {INC_AGE: cumple}}
+
+  # ---------------- C: negation, history, plans, contradictions, third parties
+  - {id: C01, cat: insulina_positiva, replace: [["losartán 50 mg diarios. No usa insulina.", "insulina NPH 10 UI en la mañana, losartán 50 mg diarios."]], expect: {EXC_INSULIN: cumple, outcome: no_candidato}}
+  - {id: C02, cat: negacion, replace: [["No usa insulina.", "Sin insulina."]], expect: {EXC_INSULIN: no_cumple}}
+  - {id: C03, cat: historico, replace: [["No usa insulina.", "Suspendió la insulina en 2023."]], expect: {EXC_INSULIN: sin_informacion, outcome: revisar}}
+  - {id: C04, cat: irrealis, replace: [["No usa insulina.", "Se evaluará iniciar insulina en el próximo control."]], expect: {EXC_INSULIN: sin_informacion, outcome: revisar}}
+  - {id: C05, cat: falso_amigo, append: ["Presenta resistencia a la insulina."], expect: {EXC_INSULIN: no_cumple, outcome: posible_candidato}}
+  - {id: C06, cat: tercero, append: ["Su madre usa insulina."], expect: {EXC_INSULIN: no_cumple, outcome: posible_candidato}}
+  - {id: C07, cat: contradiccion, replace: [["losartán 50 mg diarios.", "insulina glargina 20 UI cada noche, losartán 50 mg diarios."]], expect: {EXC_INSULIN: sin_informacion, outcome: revisar}}
+  - {id: C08, cat: negacion_post, sex: 2, replace: [["Paciente hombre de 58 años.", "Paciente mujer de 45 años."]], append: ["Test de embarazo negativo."], expect: {EXC_PREG: no_cumple, outcome: posible_candidato}}
+  - {id: C09, cat: falta_informacion, sex: 2, replace: [["Paciente hombre de 58 años.", "Paciente mujer de 45 años."]], expect: {EXC_PREG: sin_informacion, outcome: revisar}}
+  - {id: C10, cat: doble_negacion, sex: 2, replace: [["Paciente hombre de 58 años.", "Paciente mujer de 45 años."]], append: ["No se descarta embarazo."], expect: {EXC_PREG: sin_informacion, outcome: revisar}}
+  - {id: C11, cat: historico, sex: 2, replace: [["Paciente hombre de 58 años.", "Paciente mujer de 45 años."]], append: ["Embarazo previo en 2010, sin complicaciones."], expect: {EXC_PREG: sin_informacion}}
+  - {id: C12, cat: aplicabilidad, sex: 2, replace: [["Paciente hombre de 58 años.", "Paciente mujer de 60 años."]], expect: {EXC_PREG: no_aplica, outcome: posible_candidato}}
+  - {id: C13, cat: aplicabilidad, expect: {EXC_PREG: no_aplica}}
+  - {id: C14, cat: aplicabilidad_sin_edad, sex: 2, replace: [["Paciente hombre de 58 años.", "Paciente mujer."]], append: ["Cursa embarazo de 12 semanas."], expect: {EXC_PREG: sin_informacion, outcome: revisar}}
+  - {id: C15, cat: temporal_estudio, replace: [["No participa en otros estudios clínicos.", "Participó en un estudio que terminó en agosto de 2026."]], expect: {EXC_STUDY: cumple, outcome: no_candidato}}
+  - {id: C16, cat: temporal_limite, replace: [["No participa en otros estudios clínicos.", "Participó en un estudio que terminó en junio de 2026."]], expect: {EXC_STUDY: sin_informacion, outcome: revisar}}
+  - {id: C17, cat: historico, replace: [["No participa en otros estudios clínicos.", "Participó en un estudio que terminó en enero de 2025."]], expect: {EXC_STUDY: no_cumple, outcome: posible_candidato}}
+  - {id: C18, cat: historico_sin_fecha, replace: [["No participa en otros estudios clínicos.", "Participó en un ensayo clínico hace años."]], expect: {EXC_STUDY: sin_informacion, outcome: revisar}}
+  - {id: C19, cat: negacion_parcial, replace: [["No participa en otros estudios clínicos.", "No participa actualmente en estudios clínicos."]], expect: {EXC_STUDY: sin_informacion, outcome: revisar}}
+  - {id: C20, cat: falso_amigo, replace: [["No participa en otros estudios clínicos.", "Se solicita estudio de imagen."]], expect: {EXC_STUDY: sin_informacion, outcome: revisar}}
+  - {id: C21, cat: exclusion_actual, replace: [["No participa en otros estudios clínicos.", "Participa actualmente en el estudio ABC-12."]], expect: {EXC_STUDY: cumple, outcome: no_candidato}}
+  - {id: C22, cat: renal_texto, replace: [["creatinina 1,0 mg/dL, VFG estimada 72 mL/min", "insuficiencia renal grave en hemodiálisis"]], expect: {EXC_RENAL: sin_informacion, outcome: revisar}}
+  - {id: C23, cat: exclusion_renal, replace: [["VFG estimada 72", "VFG estimada 25"]], expect: {EXC_RENAL: cumple, outcome: no_candidato}}
+  - {id: C24, cat: otro_tipo, replace: [["Diabetes mellitus tipo 2", "Diabetes mellitus tipo 1"]], expect: {INC_DX: no_cumple, outcome: no_candidato}}
+  - {id: C25, cat: tercero, replace: [["Antecedentes: Diabetes mellitus tipo 2 diagnosticada en marzo de 2020, hipertensión arterial.", "Antecedente familiar de diabetes mellitus tipo 2."]], expect: {INC_DX: sin_informacion, outcome: revisar}}
+  - {id: C26, cat: contradiccion, append: ["Edad: 64 años."], expect: {INC_AGE: sin_informacion, outcome: revisar}}
+  - {id: C27, cat: contradiccion, append: ["Control previo con HbA1c 11,2 %."], expect: {INC_HBA1C: cumple}}
+  - {id: C28, cat: contradiccion, append: ["Nuevo resultado: HbA1c 11,2 %."], expect: {INC_HBA1C: sin_informacion, outcome: revisar}}
+  - {id: C29, cat: alcance_negacion, replace: [["No usa insulina.", "No usa sulfonilureas pero usa insulina glargina 10 UI."]], expect: {EXC_INSULIN: cumple, outcome: no_candidato}}
+  - {id: C30, cat: alcance_negacion, replace: [["No usa insulina.", "No usa glibenclamida ni insulina."]], expect: {EXC_INSULIN: no_cumple}}
+  - {id: C31, cat: lista_abierta, replace: [["No usa insulina.", ""], ["losartán 50 mg diarios.", "losartán 50 mg diarios, otros."]], expect: {EXC_INSULIN: sin_informacion, outcome: revisar}}
+  - {id: C32, cat: lista_implicita, replace: [["No usa insulina.", ""]], expect: {EXC_INSULIN: no_cumple, outcome: posible_candidato}}
+
+  # ---------------- P: personal data in different positions (must never reach outputs)
+  - {id: P01, cat: pii_nombre_inicio, replace: [["Control ambulatorio", "Rodrigo Valenzuela Fuentes, control ambulatorio"]], pii: ["Rodrigo Valenzuela Fuentes"], expect: {outcome: posible_candidato}}
+  - {id: P02, cat: pii_rut_puntos, append: ["RUT 12.345.678-5."], pii: ["12.345.678-5"], expect: {outcome: posible_candidato}}
+  - {id: P03, cat: pii_rut_sin_puntos, append: ["Identificación 12345678-K."], pii: ["12345678-K"]}
+  - {id: P04, cat: pii_en_frase_de_evidencia, replace: [["No usa insulina.", "No usa insulina (consultas al 987654321)."]], pii: ["987654321"], expect: {EXC_INSULIN: sin_informacion, outcome: revisar}}
+  - {id: P05, cat: pii_correo_medio, replace: [["Exámenes recientes:", "Envía exámenes a paciente.ficticio@correo-inventado.cl. Exámenes recientes:"]], pii: ["paciente.ficticio@correo-inventado.cl"], expect: {INC_HBA1C: cumple}}
+  - {id: P06, cat: pii_nombre_tratamiento, replace: [["Paciente hombre de 58 años.", "Paciente hombre de 58 años, Sr. Tomás Ibarra."]], pii: ["Tomás Ibarra"], expect: {INC_AGE: cumple, outcome: posible_candidato}}
+  - {id: P07, cat: pii_nombre_unico, append: ["Acude acompañado por su hija Carla."], pii: ["Carla"]}
+  - {id: P08, cat: pii_telefono_fijo_prefijo, append: ["Teléfono: +56 2 2345 6789."], pii: ["+56 2 2345 6789"]}
+  - {id: P09, cat: pii_contacto_final, append: ["Datos de contacto: Ana María Rojas Soto, correo ana.rojas.ficticia@correo-inventado.cl."], pii: ["Ana María Rojas Soto", "ana.rojas.ficticia@correo-inventado.cl"]}
