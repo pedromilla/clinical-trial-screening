@@ -1,0 +1,546 @@
+{
+  "label": "v1",
+  "run": {
+    "run_id": "20261216T195532Z-bdd95e",
+    "git_commit": "c6bb0adea58713a08002b630ee0dfe8534f7c492",
+    "protocol_version": "1.0.0",
+    "protocol_sha256": "19c52ef3757ccc72e107a03c12df2f342e2cee412ebb8ed6853359ed4f238783",
+    "inputs_sha256": {
+      "codigos_n231/sexo_biologico_v1.0.0.csv": "8b5af077e0573bb1e4ef48e727d641f9748355af38563a1705ef49b9cd4f9a14",
+      "codigos_n231/tipo_identificador_v1.0.0.csv": "d53be323205ff45dcfae7d8b4f4ea4ed49dce463562fab0a2c2e2008004ffa80",
+      "CODIGOS_N231.md": "1a8639ec4d825047d0ef13d7e9a8d036d0287979419eece143c64de5d5d5867b",
+      "criterios_EST-01.md": "e83623648fb238505e8142fbdc527342d7ee51235b6572319ad8591233c8aabb",
+      "ejemplos_aceptacion.json": "4103b7252f29219c39d405c549ff229918e3f28cb355842719d1c071ffdc1fb3",
+      "etiquetas.csv": "0a1d52e7dd3af0be781fa5aebb1b2a81a23cdfbed7c6cbc9190658176af4b9c2",
+      "LEEME.txt": "83cac0b0b7c056b05fb352717c489a71e7624cbaf4f94d93a9adaae27c4c2048",
+      "notas_clinicas.csv": "66820543a730d5d15b6eb99ee32b05ff32adb398699219b7e0dbfca2db15c25c"
+    },
+    "outcomes": {
+      "posible_candidato": 20,
+      "no_candidato": 28,
+      "revisar": 12
+    },
+    "notes_processed": 60,
+    "processing_seconds": 0.775
+  },
+  "system": {
+    "n": 30,
+    "candidates": 10,
+    "false_discards_of_candidates": 0,
+    "non_discard_recall": 1.0,
+    "non_discard_recall_ci95": [
+      0.722,
+      1.0
+    ],
+    "strict_candidate_recall": 1.0,
+    "strict_candidate_recall_ci95": [
+      0.722,
+      1.0
+    ],
+    "wrong_discards_total": 0,
+    "review_rate": 0.2,
+    "automatic_coverage": 0.8,
+    "accuracy": 1.0,
+    "accuracy_ci95": [
+      0.886,
+      1.0
+    ],
+    "macro_f1": 1.0,
+    "per_class": {
+      "posible_candidato": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 10
+      },
+      "revisar": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "no_candidato": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 14
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "posible_candidato",
+        "revisar",
+        "no_candidato"
+      ],
+      "rows_true_cols_pred": [
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          14
+        ]
+      ]
+    }
+  },
+  "baseline": {
+    "n": 30,
+    "candidates": 10,
+    "false_discards_of_candidates": 5,
+    "non_discard_recall": 0.5,
+    "non_discard_recall_ci95": [
+      0.237,
+      0.763
+    ],
+    "strict_candidate_recall": 0.5,
+    "strict_candidate_recall_ci95": [
+      0.237,
+      0.763
+    ],
+    "wrong_discards_total": 5,
+    "review_rate": 0.067,
+    "automatic_coverage": 0.933,
+    "accuracy": 0.433,
+    "accuracy_ci95": [
+      0.274,
+      0.608
+    ],
+    "macro_f1": 0.391,
+    "per_class": {
+      "posible_candidato": {
+        "precision": 0.312,
+        "recall": 0.5,
+        "f1": 0.385,
+        "support": 10
+      },
+      "revisar": {
+        "precision": 0.5,
+        "recall": 0.167,
+        "f1": 0.25,
+        "support": 6
+      },
+      "no_candidato": {
+        "precision": 0.583,
+        "recall": 0.5,
+        "f1": 0.538,
+        "support": 14
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "posible_candidato",
+        "revisar",
+        "no_candidato"
+      ],
+      "rows_true_cols_pred": [
+        [
+          5,
+          0,
+          5
+        ],
+        [
+          5,
+          1,
+          0
+        ],
+        [
+          6,
+          1,
+          7
+        ]
+      ]
+    }
+  },
+  "per_criterion_agreement": {
+    "INC_AGE": 1.0,
+    "INC_DX": 1.0,
+    "INC_HBA1C": 1.0,
+    "EXC_PREG": 1.0,
+    "EXC_RENAL": 1.0,
+    "EXC_INSULIN": 1.0,
+    "EXC_STUDY": 1.0
+  },
+  "per_criterion_confusion": {
+    "INC_AGE": {
+      "labels": [
+        "cumple",
+        "no_cumple",
+        "sin_informacion",
+        "no_aplica"
+      ],
+      "rows_true_cols_pred": [
+        [
+          27,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "INC_DX": {
+      "labels": [
+        "cumple",
+        "no_cumple",
+        "sin_informacion",
+        "no_aplica"
+      ],
+      "rows_true_cols_pred": [
+        [
+          26,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "INC_HBA1C": {
+      "labels": [
+        "cumple",
+        "no_cumple",
+        "sin_informacion",
+        "no_aplica"
+      ],
+      "rows_true_cols_pred": [
+        [
+          27,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "EXC_PREG": {
+      "labels": [
+        "cumple",
+        "no_cumple",
+        "sin_informacion",
+        "no_aplica"
+      ],
+      "rows_true_cols_pred": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          22
+        ]
+      ]
+    },
+    "EXC_RENAL": {
+      "labels": [
+        "cumple",
+        "no_cumple",
+        "sin_informacion",
+        "no_aplica"
+      ],
+      "rows_true_cols_pred": [
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          27,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "EXC_INSULIN": {
+      "labels": [
+        "cumple",
+        "no_cumple",
+        "sin_informacion",
+        "no_aplica"
+      ],
+      "rows_true_cols_pred": [
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          27,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "EXC_STUDY": {
+      "labels": [
+        "cumple",
+        "no_cumple",
+        "sin_informacion",
+        "no_aplica"
+      ],
+      "rows_true_cols_pred": [
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          27,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "system_errors": [],
+  "baseline_errors": [
+    {
+      "nota_id": "NOTA-005",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-009",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-014",
+      "expected": "no_candidato",
+      "predicted": "revisar"
+    },
+    {
+      "nota_id": "NOTA-015",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-017",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-019",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-024",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-032",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-035",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-038",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-044",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-045",
+      "expected": "revisar",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-047",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-049",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-052",
+      "expected": "posible_candidato",
+      "predicted": "no_candidato"
+    },
+    {
+      "nota_id": "NOTA-059",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    },
+    {
+      "nota_id": "NOTA-060",
+      "expected": "no_candidato",
+      "predicted": "posible_candidato"
+    }
+  ],
+  "evidence": {
+    "text_quotes": 205,
+    "valid": 205,
+    "valid_rate": 1.0
+  },
+  "acceptance": {
+    "CA1": {
+      "ok": true,
+      "detail": "candidatos etiquetados → no_candidato: 0"
+    },
+    "CA2": {
+      "ok": true,
+      "detail": "fugas detectadas: 0 en 7 artefactos"
+    },
+    "CA3": {
+      "ok": true,
+      "detail": "citas literales válidas: 410/410"
+    },
+    "CA4": {
+      "ok": true,
+      "detail": "NOTA-025: INC_HBA1C=sin_informacion, resultado=revisar"
+    },
+    "CA5": {
+      "ok": true,
+      "detail": "NOTA-028: EXC_INSULIN=cumple, resultado=no_candidato"
+    },
+    "CA6": {
+      "ok": true,
+      "detail": "avisos: 32, máx palabras: 39"
+    },
+    "CA7": {
+      "ok": null,
+      "detail": "verificado por tests/test_acceptance.py::test_ca7_readme"
+    }
+  },
+  "privacy": {
+    "notes_with_pii": 10,
+    "entities_redacted_by_type": {
+      "NAME": 10,
+      "PHONE": 4,
+      "EMAIL": 6
+    },
+    "text_quotes": 410,
+    "text_quotes_valid": 410,
+    "total_leaks": 0,
+    "original_notes_found_in_outputs": null
+  }
+}

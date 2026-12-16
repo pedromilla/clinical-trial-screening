@@ -60,7 +60,7 @@ class Assessment(BaseModel):
     failing: list[str] = Field(default_factory=list)
     review_priority: Optional[str] = None  # alta | media | baja (only for revisar)
     flags: list[str] = Field(default_factory=list)
-    protected_text: str = ""
+    protected_text: str = Field(default="", exclude=True)  # in memory only (minimization, DEC-018)
     pii_redacted: dict[str, int] = Field(default_factory=dict)
 
 

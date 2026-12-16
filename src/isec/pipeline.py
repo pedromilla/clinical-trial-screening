@@ -108,7 +108,8 @@ def run(input_dir: Path = Path("data/input"), protocol_path: Path = DEFAULT_PROT
                                 paciente_id=a.paciente_id, medico_id=a.medico_id, proposed_outcome=a.outcome.value)
         log.info("note %s %s outcome=%s pending=%d", a.nota_id, a.paciente_id, a.outcome.value, len(a.pending))
     elapsed = time.perf_counter() - t0
-    del notes  # original text is not kept beyond this point
+    originals = [n.texto for n in notes]
+    del notes
 
     _write(output_dir / "assessments.json", [a.model_dump(mode="json") for a in assessments])
     _write(output_dir / "notices.json", [n.model_dump(mode="json") for n in notices])
@@ -131,7 +132,8 @@ def run(input_dir: Path = Path("data/input"), protocol_path: Path = DEFAULT_PROT
     }
     _write(output_dir / "run_manifest.json", manifest)
 
-    privacy = privacy_report(assessments, secrets, output_dir, runtime_db)
+    privacy = privacy_report(assessments, secrets, output_dir, runtime_db, originals)
+    del originals  # original text is not kept beyond this point
     _write(output_dir / "privacy_report.json", privacy)
     from .evaluation import acceptance
     _write(output_dir / "acceptance.json",
@@ -140,7 +142,8 @@ def run(input_dir: Path = Path("data/input"), protocol_path: Path = DEFAULT_PROT
     return {"manifest": manifest, "evaluation": evaluation, "privacy": privacy}
 
 
-def privacy_report(assessments: list[Assessment], secrets: set[str], output_dir: Path, runtime_db: Path) -> dict:
+def privacy_report(assessments: list[Assessment], secrets: set[str], output_dir: Path, runtime_db: Path,
+                   originals: list[str]) -> dict:
     """Aggregate privacy indicators + leak scan over every persisted artifact (counts only)."""
     blobs = [(p.name, p.read_text(encoding="utf-8")) for p in sorted(output_dir.glob("*.json")) if p.name != "privacy_report.json"]
     if runtime_db.exists():
@@ -162,5 +165,5 @@ def privacy_report(assessments: list[Assessment], secrets: set[str], output_dir:
         "text_quotes": len(quotes), "text_quotes_valid": sum(1 for _, v in quotes if v),
         "quotes_rejected": sum(1 for a in assessments for r in a.criteria if "evidence_rejected" in r.flags),
         "artifacts_scanned": [n for n, _ in blobs], "leak_scan": scan, "total_leaks": total,
-        "original_text_persisted": False,
+        "original_notes_found_in_outputs": sum(1 for o in originals if any(o in c for _, c in blobs)),
     }

@@ -94,7 +94,9 @@ assumptions:
   - id: A7
     text: "Embarazo: hombre (estructurado y texto concordantes) o edad > 50 → no_aplica; si falta la edad, una afirmación de embarazo queda sin_informacion."
   - id: A8
-    text: "Solo cuenta lo atribuido al paciente; menciones de familiares o pareja se ignoran."
+    text: "Solo cuenta lo atribuido al paciente; menciones de familiares o pareja se ignoran (si la cláusula nombra también al paciente → sin_informacion)."
+  - id: A9
+    text: "Un valor de laboratorio marcado como previo, «hace N» o fechado en un año anterior al de referencia no se usa como valor actual."
 
 # Lexicon: normalized (lowercase, no accents). Extend here, not in code.
 lexicon:
@@ -105,15 +107,19 @@ lexicon:
   irrealis: ["iniciar", "inicio de", "evaluar", "evalua", "evaluara", "considerar", "considera", "si requiere", "en caso de",
              "se planifica", "plan de", "eventual", "eventualmente", "podria", "invitado a", "invitada a", "se ofrece"]
   historical: ["suspendio", "suspendida", "suspendido", "suspende", "previo", "previa", "previos", "previas", "previamente",
-               "anteriormente", "antiguo", "antigua", "dejo", "abandono", "utilizo", "recibio", "hasta"]
+               "anteriormente", "antiguo", "antigua", "dejo", "abandono", "utilizo", "recibio", "hasta",
+               "estuvo", "tuvo", "curso"]
   scope_breakers: [" pero ", " sino ", " aunque ", " sin embargo ", ";", " y luego "]
+  negation_scope_breakers: [" con ", " en tratamiento con ", " asociado a ", " asociada a "]
+  lab_stop_terms: ["colesterol", "ldl", "hdl", "trigliceridos", "glicemia", "creatinina", "microalbuminuria", "potasio",
+                   "sodio", "albumina", "presion", "peso", "imc", "vfg", "tfg", "hba1c", "hemoglobina glicosilada"]
   family: ["madre", "padre", "hijo", "hija", "hijos", "hermano", "hermana", "esposo", "esposa", "pareja", "conyuge",
            "familiar", "familiares", "abuelo", "abuela", "tio", "tia", "antecedente familiar", "antecedentes familiares"]
   dm2: ["diabetes mellitus tipo 2", "diabetes mellitus tipo ii", "diabetes tipo 2", "diabetes tipo ii",
         "dm tipo 2", "dm tipo ii", "dm2", "dmt2", "dm 2", "dm ii", "diabetes mellitus 2", "dm2 no insulinorrequirente"]
   dm_other: ["diabetes mellitus tipo 1", "diabetes tipo 1", "dm tipo 1", "dm1", "diabetes gestacional", "lada",
              "prediabetes", "intolerancia a la glucosa"]
-  dx_date_cues: ["diagnosticada", "diagnosticado", "diagnostico", "dx", "desde", "debut", "de evolucion", "hace"]
+  dx_date_cues: ["diagnosticada", "diagnosticado", "diagnostico", "dx", "dg", "desde", "debut", "de evolucion", "hace"]
   hba1c: ["hemoglobina glicosilada", "hemoglobina glicada", "hb glicosilada", "hb glicada", "hba1c", "hb a1c", "hba 1c", "a1c"]
   target_cues: ["meta", "objetivo", "ideal", "lograr", "bajo", "menor a", "menor que", "<", "≤"]
   vfg: ["velocidad de filtracion glomerular", "tasa de filtracion glomerular", "filtracion glomerular", "vfg", "tfg", "tfge", "vfge", "egfr"]
@@ -122,7 +128,8 @@ lexicon:
   renal_other_text: ["insuficiencia renal", "enfermedad renal cronica", "clearance de creatinina", "clcr", "creatinina"]
   insulin: ["bomba de insulina", "insulina cristalina", "insulinorrequirente", "insulinizado", "insulinizada", "insulina",
             "glargina", "detemir", "degludec", "nph", "lispro", "aspart", "glulisina",
-            "lantus", "levemir", "tresiba", "toujeo", "humalog", "novorapid", "apidra"]
+            "lantus", "levemir", "tresiba", "toujeo", "humalog", "novorapid", "apidra",
+            "mixtard", "basaglar", "fiasp", "ryzodeg", "insulatard", "actrapid", "humulin", "abasaglar"]
   insulin_false_friends: ["resistencia a la insulina", "insulinorresistencia", "insulino resistencia", "sensibilidad a la insulina",
                           "insulinemia", "secrecion de insulina", "peptido c", "homa", "no insulinorrequirente"]
   med_list_headers: ["tratamiento farmacologico", "tratamiento actual", "medicacion actual", "medicamentos", "medicacion",

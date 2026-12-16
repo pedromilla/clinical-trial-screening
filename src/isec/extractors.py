@@ -66,10 +66,15 @@ def classify(ctx: NoteContext, sent: Span, start: int, end: int) -> str:
     pre, post = context(sent.norm, start, end, breakers)
     head = " ".join(post.split()[:3])
     if has_any(pre, ctx.lex("family")):
-        return "third_party"
+        # A relative AND the patient in the same clause cannot be attributed safely.
+        return "uncertain" if re.search(r"\bpaciente\b", pre) else "third_party"
     if has_any(pre, ctx.lex("uncertain")) or has_any(head, ctx.lex("uncertain")):
         return "uncertain"
-    if negated(pre, post, ctx.lex("negation_pre"), ctx.lex("negation_post")):
+    neg_pre, _ = context(sent.norm, start, end, breakers + ctx.lex("negation_scope_breakers"))
+    triggers = {t for *_, t in find_terms(neg_pre, ctx.lex("negation_pre"))} - {"ni", "tampoco"}
+    if triggers and (len(triggers) >= 2 or has_any(neg_pre, ctx.lex("historical"))):
+        return "uncertain"  # double negation ("no niega") or negated change ("no ha suspendido")
+    if negated(neg_pre, post, ctx.lex("negation_pre"), ctx.lex("negation_post")):
         return "negated"
     if has_any(pre, ctx.lex("irrealis")):
         return "irrealis"
@@ -108,9 +113,66 @@ def resolve(cid: str, ctype: str, ctx: NoteContext, findings: list[Finding], emp
         reason=chosen.reason, flags=flags, **base)
 
 
+# ----------------------------------------------------------------- value scanner
+_VALUE = re.compile(r"(?P<op><=|>=|<|>|≤|≥)?\s*(?<![\d.,])(?P<num>\d{1,3}(?:[.,]\d{1,2})?)(?![\d.,]?\d)\s*"
+                    r"(?P<unit>%|mmol/mol|ml/min(?:/1[.,]73\s*m2)?|mg/dl|mg/l|g/dl|mmhg|kg|ui|mg|anos?|mes(?:es)?|semanas?|dias?|horas?)?")
+_PAST_WORD = re.compile(r"\b(previa|previo|anterior|antes|antigua|antiguo|atras)\b")
+_TIME_UNITS = ("ano", "mes", "semana", "dia", "hora")
+
+
+def _dated_past(ctx: "NoteContext", text: str) -> bool:
+    """'hace N' or a year earlier than the reference year (assumption A9)."""
+    if re.search(r"\bhace \d+", text):
+        return True
+    return any(int(y) < ctx.ref.year for y in re.findall(r"\b(?:en|de|del) ((?:19|20)\d{2})\b", text))
+
+
+@dataclass
+class Value:
+    """A number found after a lab term, with its local temporal/target context."""
+
+    raw: str
+    value: float
+    unit: Optional[str]
+    op: str
+    historical: bool
+    target: bool
+
+
+def scan_values(ctx: NoteContext, norm: str, end: int, allowed_units: set[str]) -> list[Value]:
+    """Numbers after a term (until ';' or the next lab term) with allowed or no unit."""
+    seg = norm[end:]
+    stop = len(seg)
+    for i in (seg.find(";"),):
+        if i != -1:
+            stop = min(stop, i)
+    nxt = find_terms(seg, ctx.lex("lab_stop_terms"))
+    if nxt:
+        stop = min(stop, nxt[0][0])
+    seg = seg[:stop]
+    out, prev = [], 0
+    matches = [m for m in _VALUE.finditer(seg) if m.group("num")]
+    is_time = lambda x: (x.group("unit") or "").startswith(_TIME_UNITS)
+    for k, m in enumerate(matches):
+        unit = m.group("unit")
+        if is_time(m) or (unit is not None and not any(unit.startswith(u) for u in allowed_units)):
+            prev = m.end()
+            continue
+        before = seg[prev : m.start()]
+        nxt = next((x.start() for x in matches[k + 1 :] if not is_time(x)), len(seg))
+        after = seg[m.end() : nxt][:30]
+        last = nxt == len(seg)
+        hist = bool(_PAST_WORD.search(before)) or _dated_past(ctx, before) or _dated_past(ctx, after) or (
+            last and bool(_PAST_WORD.search(after)))
+        target = has_any(before, ctx.lex("target_cues"))
+        out.append(Value(m.group("num"), _to_float(m.group("num")), unit, (m.group("op") or ""), hist, target))
+        prev = m.end()
+    return out
+
+
 # --------------------------------------------------------------------------- age
 _AGE_PATTERNS = [
-    re.compile(r"\b(?:paciente|hombre|mujer|varon|edad)\b(?P<between>[^.\d]{0,30}?)\b(?P<n>\d{1,3})\s*(?:anos|a\.)(?P<after>\s+de\s+\w+)?"),
+    re.compile(r"\b(?:paciente|hombre|mujer|varon)\b(?P<between>[^.\d]{0,30}?)\bde\s+(?P<n>\d{1,3})\s*(?:anos|a\.)(?P<after>\s+de\s+\w+)?"),
     re.compile(r"\bedad\s*:?\s*(?P<n>\d{1,3})\b"),
     re.compile(r"\b(?P<n>\d{1,3})\s*anos de edad\b"),
 ]
@@ -157,10 +219,11 @@ _TYPE1 = ("diabetes mellitus tipo 1", "diabetes tipo 1", "dm tipo 1", "dm1", "la
 
 def _dx_date(ctx: NoteContext, s: Span, start: int, end: int):
     left, right = clause_bounds(s.norm, end, ctx.lex("scope_breakers"))
-    after = find_dates(s.norm[end:right], ctx.anchor)
+    cues = ctx.lex("dx_date_cues")
+    after = [iv for iv in find_dates(s.norm[end:right], ctx.anchor) if has_any(s.norm[end : end + iv.end], cues)]
     if after:
         return after[0]
-    before = find_dates(s.norm[left:start], ctx.anchor)
+    before = [iv for iv in find_dates(s.norm[left:start], ctx.anchor) if has_any(s.norm[left:start], cues)]
     return before[-1] if before else None
 
 
@@ -219,11 +282,8 @@ def extract_diagnosis(ctx: NoteContext) -> tuple[CriterionResult, bool]:
 
 
 # ------------------------------------------------------------------------- HbA1c
-_HBA1C_VALUE = re.compile(rf"^\s*(?P<junk>[a-z ():]{{0,22}}?)\s*(?P<op><=|>=|<|>|≤|≥)?\s*{NUM}\s*(?P<unit>%|mmol/mol)?")
-
-
 def extract_hba1c(ctx: NoteContext) -> CriterionResult:
-    """INC_HBA1C: value in %, inclusive range; targets, operators and other units are not values."""
+    """INC_HBA1C: every value after the term; targets, operators, past values and other units excluded."""
     crit = ctx.protocol.criterion("INC_HBA1C")
     lo, hi = crit.param("min"), crit.param("max")
     plo, phi = crit.param("plausible_range")
@@ -233,37 +293,30 @@ def extract_hba1c(ctx: NoteContext) -> CriterionResult:
             kind = classify(ctx, s, a, b)
             if kind == "third_party":
                 continue
-            m = _HBA1C_VALUE.match(s.norm[b : b + 45])
             pre, _ = context(s.norm, a, b, ctx.lex("scope_breakers"), window=3)
-            junk = m.group("junk") if m else ""
-            if has_any(pre, ctx.lex("target_cues")) or has_any(junk, ctx.lex("target_cues")):
+            if has_any(pre, ctx.lex("target_cues")):
                 findings.append(Finding(Status.SIN_INFORMACION, s, "Valor de HbA1c corresponde a una meta, no a un resultado", flags=["target_value_ignored"], explicit=False))
                 continue
-            if kind in ("negated", "uncertain", "irrealis") or m is None or re.search(r"pendiente|no disponible|solicit", s.norm[b : b + 40]):
+            values = scan_values(ctx, s.norm, b, {"%", "mmol/mol"})
+            if kind in ("negated", "uncertain", "irrealis") or not values or re.search(r"pendiente|no disponible|solicit", s.norm[b : b + 40]):
                 findings.append(Finding(Status.SIN_INFORMACION, s, "HbA1c mencionada sin valor disponible", flags=["hba1c_no_value"], explicit=False))
                 continue
-            raw = m.group(3)
-            val = _to_float(raw)
-            if m.group("op"):
-                findings.append(Finding(Status.SIN_INFORMACION, s, f"HbA1c informada con operador ({m.group('op')}{raw})", raw=raw, flags=["operator_value"]))
-                continue
-            unit = m.group("unit")
-            flags = ["historical"] if kind == "historical" else []
-            if unit == "mmol/mol":
-                findings.append(Finding(Status.SIN_INFORMACION, s, "HbA1c en mmol/mol: el protocolo usa %, no se convierte", raw=raw, unit=unit, flags=["unit_not_supported"]))
-                continue
-            if unit is None:
-                if not plo <= val <= phi:
-                    findings.append(Finding(Status.SIN_INFORMACION, s, f"Valor {raw} sin unidad fuera de rango plausible", raw=raw, flags=["implausible_value"]))
-                    continue
-                flags.append("unit_inferred")
-            if kind == "historical":
-                findings.append(Finding(Status.SIN_INFORMACION, s, f"HbA1c {raw} % descrita como previa", value=val, raw=raw, unit="%", flags=flags, explicit=False))
-                continue
-            ok = lo <= val <= hi
-            findings.append(Finding(Status.CUMPLE if ok else Status.NO_CUMPLE, s,
-                                    f"HbA1c {val:g} % {'dentro' if ok else 'fuera'} del rango {lo:g}–{hi:g} %",
-                                    value=val, raw=raw, unit="%", flags=flags))
+            for v in values:
+                if v.target:
+                    findings.append(Finding(Status.SIN_INFORMACION, s, "Valor de HbA1c corresponde a una meta", flags=["target_value_ignored"], explicit=False))
+                elif v.op:
+                    findings.append(Finding(Status.SIN_INFORMACION, s, f"HbA1c informada con operador ({v.op}{v.raw})", raw=v.raw, flags=["operator_value"]))
+                elif v.unit == "mmol/mol":
+                    findings.append(Finding(Status.SIN_INFORMACION, s, "HbA1c en mmol/mol: el protocolo usa %, no se convierte", raw=v.raw, unit=v.unit, flags=["unit_not_supported"]))
+                elif v.unit is None and not plo <= v.value <= phi:
+                    findings.append(Finding(Status.SIN_INFORMACION, s, f"Valor {v.raw} sin unidad fuera de rango plausible", raw=v.raw, flags=["implausible_value"]))
+                elif (kind == "historical" and has_any(pre, ctx.lex("historical"))) or v.historical:
+                    findings.append(Finding(Status.SIN_INFORMACION, s, f"HbA1c {v.raw} % descrita como previa o fechada en el pasado", value=v.value, raw=v.raw, unit="%", flags=["historical"], explicit=False))
+                else:
+                    ok = lo <= v.value <= hi
+                    findings.append(Finding(Status.CUMPLE if ok else Status.NO_CUMPLE, s,
+                                            f"HbA1c {v.value:g} % {'dentro' if ok else 'fuera'} del rango {lo:g}–{hi:g} %",
+                                            value=v.value, raw=v.raw, unit="%", flags=[] if v.unit else ["unit_inferred"]))
     return resolve("INC_HBA1C", "inclusion", ctx, findings, "La nota no informa HbA1c")
 
 
@@ -310,6 +363,8 @@ def extract_pregnancy(ctx: NoteContext, age: CriterionResult) -> CriterionResult
         for a, b, term in hits:
             kind = classify(ctx, s, a, b)
             post = s.norm[b : b + 25]
+            if kind == "affirmed" and re.match(r"^\s*hace\s+\d", post):
+                kind = "historical"
             if kind == "third_party":
                 continue
             if kind == "uncertain":
@@ -327,6 +382,8 @@ def extract_pregnancy(ctx: NoteContext, age: CriterionResult) -> CriterionResult
                 findings.append(Finding(Status.CUMPLE, s, "Embarazo actual informado"))
     res = resolve("EXC_PREG", "exclusion", ctx, findings, "Mujer ≤ 50 años (o edad desconocida) sin información de embarazo")
     res.flags = sorted(set(res.flags) | set(flags))
+    if "sex_conflict" in res.flags and res.status in DEFINITIVE:
+        res.status, res.reason = Status.SIN_INFORMACION, "Sexo estructurado y texto no concuerdan: no se puede aplicar el criterio"
     if res.status == Status.CUMPLE and age_val is None:
         res.status = Status.SIN_INFORMACION
         res.flags = sorted(set(res.flags) | {"age_unknown_applicability"})
@@ -335,8 +392,24 @@ def extract_pregnancy(ctx: NoteContext, age: CriterionResult) -> CriterionResult
 
 
 # ------------------------------------------------------------------------- renal
-_VFG_VALUE = re.compile(rf"^\s*(?:estimada|calculada|\(?ckd-epi\)?|\(?mdrd\)?)?\s*(?:de|:|=|es)?\s*"
-                        rf"(?P<op><=|>=|<|>|≤|≥|menor a|mayor a|menor de|mayor de)?\s*{NUM}\s*(?P<unit>ml/min(?:/1[.,]73\s*m2)?)?")
+def _vfg_finding(s: Span, v: Value, below: float, plo: float, phi: float, historical: bool) -> list[Finding]:
+    raw, op, val = v.raw, v.op, v.value
+    flags = [] if v.unit else ["unit_inferred"]
+    if not plo <= val <= phi:
+        return [Finding(Status.SIN_INFORMACION, s, f"VFG {raw} fuera de rango plausible", raw=raw, flags=["implausible_value"])]
+    if historical or v.historical:
+        return [Finding(Status.SIN_INFORMACION, s, f"VFG {raw} descrita como previa o fechada en el pasado", value=val, raw=raw, unit="mL/min", flags=["historical"], explicit=False)]
+    if op in ("", "="):
+        status = Status.CUMPLE if val < below else Status.NO_CUMPLE
+    elif op in (">", ">=", "≥"):
+        status = Status.NO_CUMPLE if val >= below else Status.SIN_INFORMACION
+    else:
+        status = Status.CUMPLE if val <= below and not (op in ("<=", "≤") and val == below) else Status.SIN_INFORMACION
+    if op:
+        flags.append("operator_value")
+    reason = (f"VFG {op}{val:g} mL/min {'<' if status == Status.CUMPLE else '≥'} {below}" if status in DEFINITIVE
+              else f"VFG {op}{raw}: no permite decidir el umbral {below}")
+    return [Finding(status, s, reason, value=val, raw=f"{op}{raw}", unit="mL/min", flags=flags)]
 
 
 def extract_renal(ctx: NoteContext) -> CriterionResult:
@@ -352,27 +425,13 @@ def extract_renal(ctx: NoteContext) -> CriterionResult:
             kind = classify(ctx, s, a, b)
             if kind == "third_party":
                 continue
-            m = _VFG_VALUE.match(s.norm[b : b + 50])
-            if kind in ("negated", "uncertain", "irrealis") or m is None:
+            values = scan_values(ctx, s.norm, b, {"ml/min"})
+            if kind in ("negated", "uncertain", "irrealis") or not values:
                 findings.append(Finding(Status.SIN_INFORMACION, s, "VFG mencionada sin valor disponible", flags=["vfg_no_value"], explicit=False))
                 continue
-            raw, op, unit = m.group(2), (m.group("op") or "").strip(), m.group("unit")
-            val = _to_float(raw)
-            flags = [] if unit else ["unit_inferred"]
-            if not plo <= val <= phi:
-                findings.append(Finding(Status.SIN_INFORMACION, s, f"VFG {raw} fuera de rango plausible", raw=raw, flags=["implausible_value"]))
-                continue
-            if op in ("", "="):
-                status = Status.CUMPLE if val < below else Status.NO_CUMPLE
-            elif op in (">", ">=", "≥", "mayor a", "mayor de"):
-                status = Status.NO_CUMPLE if val >= below else Status.SIN_INFORMACION
-            else:
-                status = Status.CUMPLE if val <= below and not (op in ("<=", "≤") and val == below) else Status.SIN_INFORMACION
-            if op:
-                flags.append("operator_value")
-            reason = (f"VFG {op}{val:g} mL/min {'<' if status == Status.CUMPLE else '≥'} {below}" if status in DEFINITIVE
-                      else f"VFG {op}{raw}: no permite decidir el umbral {below}")
-            findings.append(Finding(status, s, reason, value=val, raw=f"{op}{raw}", unit="mL/min", flags=flags))
+            for v in values:
+                pre_v, _ = context(s.norm, a, b, ctx.lex("scope_breakers"), window=3)
+                findings.extend(_vfg_finding(s, v, below, plo, phi, historical=kind == "historical" and has_any(pre_v, ctx.lex("historical"))))
         for a, b, _ in find_terms(s.norm, ctx.lex("renal_severe_text")):
             kind = classify(ctx, s, a, b)
             if kind == "affirmed":
@@ -411,6 +470,12 @@ def extract_insulin(ctx: NoteContext) -> CriterionResult:
                 findings.append(Finding(Status.CUMPLE, s, "Insulina en uso" + (" (lista de medicamentos)" if is_med_list else "")))
             else:
                 findings.append(Finding(Status.SIN_INFORMACION, s, f"Mención de insulina no actual ({kind})", flags=[f"insulin_{kind}"]))
+        known = [(h[0], h[1]) for h in hits] + [(b[0], b[1]) for b in blockers]
+        for m in re.finditer(r"\binsulin\w*", s.norm):
+            if not any(m.start() < e and st < m.end() for st, e in known):
+                findings.append(Finding(Status.SIN_INFORMACION, s, "Término relacionado con insulina no reconocido", flags=["insulin_unrecognized"]))
+        if not hits and re.search(r"\b\d+\s*ui\b", s.norm) and "vitamina" not in s.norm:
+            findings.append(Finding(Status.SIN_INFORMACION, s, "Dosis en UI sin fármaco reconocido (posible insulina)", flags=["insulin_unrecognized"]))
         if is_med_list and not hits and not blockers:
             open_list = has_any(s.norm, ctx.lex("med_list_open"))
             if open_list:
@@ -421,6 +486,44 @@ def extract_insulin(ctx: NoteContext) -> CriterionResult:
 
 
 # ------------------------------------------------------------------------- study
+_START_CUE = re.compile(r"(desde|inicio|inicia|ingreso|ingresa|comenzo|empezo|a partir de)\s*(el|en|de|del)?\s*$")
+
+
+def _study_finding(ctx: NoteContext, s: Span, a: int, b: int, window_start: date, months: int) -> list[Finding]:
+    """Classify one participation verb using only its own clause."""
+    kind = classify(ctx, s, a, b)
+    left, right = clause_bounds(s.norm, a, ctx.lex("scope_breakers"))
+    clause = s.norm[left:right]
+    if kind == "third_party":
+        return []
+    if kind == "uncertain":
+        return [Finding(Status.SIN_INFORMACION, s, "Participación en estudio incierta", flags=["uncertain"])]
+    if kind == "negated":
+        if has_any(clause, ["actualmente", "en este momento", "hoy"]):
+            return [Finding(Status.SIN_INFORMACION, s, "Solo niega participación actual; no cubre los últimos meses", flags=["current_only_negation"])]
+        return [Finding(Status.NO_CUMPLE, s, "Participación en otros estudios negada explícitamente")]
+    if kind == "irrealis":
+        return [Finding(Status.SIN_INFORMACION, s, "Participación futura o propuesta, no actual", flags=["study_irrealis"], explicit=False)]
+    if not (has_any(clause, ctx.lex("study_past")) or kind == "historical"):
+        return [Finding(Status.CUMPLE, s, "Participación actual en otro estudio")]
+    ends = [iv for iv in find_dates(clause, ctx.anchor) if not _START_CUE.search(clause[: iv.start])]
+    if not ends:
+        return [Finding(Status.SIN_INFORMACION, s, "Participación previa sin fecha de término", flags=["past_without_date"])]
+    iv = ends[-1]
+    span_txt = f"{iv.earliest.isoformat()}–{iv.latest.isoformat()}" if iv.earliest != iv.latest else iv.earliest.isoformat()
+    if iv.earliest > ctx.ref:
+        return [Finding(Status.CUMPLE, s, f"Estudio con término posterior a la referencia ({span_txt})", raw=span_txt, unit="fecha")]
+    rel = compare_to_threshold(iv, window_start - timedelta(days=1))
+    if rel == "before":
+        return [Finding(Status.NO_CUMPLE, s, f"Estudio terminado {span_txt}, antes de la ventana desde {window_start.isoformat()}",
+                        raw=span_txt, unit="fecha", flags=[f"date_{iv.granularity}"])]
+    if rel == "after":
+        return [Finding(Status.CUMPLE, s, f"Estudio terminado {span_txt}, dentro de los últimos {months} meses",
+                        raw=span_txt, unit="fecha", flags=[f"date_{iv.granularity}"])]
+    return [Finding(Status.SIN_INFORMACION, s, f"Fecha de término imprecisa ({span_txt}) cruza la ventana de {months} meses",
+                    raw=span_txt, unit="fecha", flags=["imprecise_date"])]
+
+
 def extract_study(ctx: NoteContext) -> CriterionResult:
     """EXC_STUDY: participation in another clinical study ending within the last N months."""
     months = ctx.protocol.criterion("EXC_STUDY").param("window_months")
@@ -432,41 +535,8 @@ def extract_study(ctx: NoteContext) -> CriterionResult:
         verbs = find_terms(s.norm, ctx.lex("study_verbs"))
         if not terms or not verbs:
             continue
-        a, b, _ = verbs[0]
-        kind = classify(ctx, s, a, b)
-        if kind == "third_party":
-            continue
-        if kind == "uncertain":
-            findings.append(Finding(Status.SIN_INFORMACION, s, "Participación en estudio incierta", flags=["uncertain"]))
-        elif kind == "negated":
-            if has_any(s.norm, ["actualmente", "en este momento", "hoy"]):
-                findings.append(Finding(Status.SIN_INFORMACION, s, "Solo niega participación actual; no cubre los últimos meses", flags=["current_only_negation"]))
-            else:
-                findings.append(Finding(Status.NO_CUMPLE, s, "Participación en otros estudios negada explícitamente"))
-        elif kind == "irrealis":
-            findings.append(Finding(Status.SIN_INFORMACION, s, "Participación futura o propuesta, no actual", flags=["study_irrealis"], explicit=False))
-        elif has_any(s.norm, ctx.lex("study_past")) or kind == "historical":
-            dates = find_dates(s.norm, ctx.anchor)
-            if not dates:
-                findings.append(Finding(Status.SIN_INFORMACION, s, "Participación previa sin fecha de término", flags=["past_without_date"]))
-                continue
-            iv = dates[-1]
-            span_txt = f"{iv.earliest.isoformat()}–{iv.latest.isoformat()}" if iv.earliest != iv.latest else iv.earliest.isoformat()
-            if iv.earliest > ctx.ref:
-                findings.append(Finding(Status.CUMPLE, s, f"Estudio con término posterior a la referencia ({span_txt})", raw=span_txt, unit="fecha"))
-                continue
-            rel = compare_to_threshold(iv, window_start - timedelta(days=1))
-            if rel == "before":
-                findings.append(Finding(Status.NO_CUMPLE, s, f"Estudio terminado {span_txt}, antes de la ventana desde {window_start.isoformat()}",
-                                        raw=span_txt, unit="fecha", flags=[f"date_{iv.granularity}"]))
-            elif rel == "after":
-                findings.append(Finding(Status.CUMPLE, s, f"Estudio terminado {span_txt}, dentro de los últimos {months} meses",
-                                        raw=span_txt, unit="fecha", flags=[f"date_{iv.granularity}"]))
-            else:
-                findings.append(Finding(Status.SIN_INFORMACION, s, f"Fecha de término imprecisa ({span_txt}) cruza la ventana de {months} meses",
-                                        raw=span_txt, unit="fecha", flags=["imprecise_date"]))
-        else:
-            findings.append(Finding(Status.CUMPLE, s, "Participación actual en otro estudio"))
+        for a, b, _ in verbs:
+            findings.extend(_study_finding(ctx, s, a, b, window_start, months))
     return resolve("EXC_STUDY", "exclusion", ctx, findings, "La nota no informa participación en otros estudios")
 
 

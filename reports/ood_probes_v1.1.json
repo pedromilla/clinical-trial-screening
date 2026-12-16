@@ -1,0 +1,237 @@
+[
+  {
+    "id": "O01",
+    "harm": "exclusion_omitida",
+    "ok": false,
+    "checks": {
+      "EXC_INSULIN": {
+        "expected": "cumple",
+        "got": "sin_informacion",
+        "ok": false
+      },
+      "outcome": {
+        "expected": "no_candidato",
+        "got": "revisar",
+        "ok": false
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O02",
+    "harm": "exclusion_omitida",
+    "ok": true,
+    "checks": {
+      "EXC_INSULIN": {
+        "expected": "cumple",
+        "got": "cumple",
+        "ok": true
+      },
+      "outcome": {
+        "expected": "no_candidato",
+        "got": "no_candidato",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O03",
+    "harm": "falso_descarte",
+    "ok": false,
+    "checks": {
+      "INC_AGE": {
+        "expected": "cumple",
+        "got": "sin_informacion",
+        "ok": false
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O04",
+    "harm": "revision_innecesaria",
+    "ok": false,
+    "checks": {
+      "INC_HBA1C": {
+        "expected": "cumple",
+        "got": "sin_informacion",
+        "ok": false
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O05",
+    "harm": "revision_innecesaria",
+    "ok": true,
+    "checks": {
+      "INC_HBA1C": {
+        "expected": "cumple",
+        "got": "cumple",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O06",
+    "harm": "exclusion_omitida",
+    "ok": false,
+    "checks": {
+      "EXC_PREG": {
+        "expected": "cumple",
+        "got": "sin_informacion",
+        "ok": false
+      },
+      "outcome": {
+        "expected": "no_candidato",
+        "got": "no_candidato",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O07",
+    "harm": "revision_innecesaria",
+    "ok": false,
+    "checks": {
+      "EXC_STUDY": {
+        "expected": "no_cumple",
+        "got": "sin_informacion",
+        "ok": false
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O08",
+    "harm": "exclusion_omitida",
+    "ok": true,
+    "checks": {
+      "EXC_STUDY": {
+        "expected": "cumple",
+        "got": "cumple",
+        "ok": true
+      },
+      "outcome": {
+        "expected": "no_candidato",
+        "got": "no_candidato",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O09",
+    "harm": "falso_descarte",
+    "ok": true,
+    "checks": {
+      "INC_DX": {
+        "expected": "cumple",
+        "got": "cumple",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O10",
+    "harm": "exclusion_omitida",
+    "ok": true,
+    "checks": {
+      "EXC_RENAL": {
+        "expected": "cumple",
+        "got": "cumple",
+        "ok": true
+      },
+      "outcome": {
+        "expected": "no_candidato",
+        "got": "no_candidato",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O11",
+    "harm": "falso_descarte",
+    "ok": true,
+    "checks": {
+      "EXC_INSULIN": {
+        "expected": "no_cumple",
+        "got": "no_cumple",
+        "ok": true
+      },
+      "outcome": {
+        "expected": "posible_candidato",
+        "got": "posible_candidato",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O12",
+    "harm": "falso_descarte",
+    "ok": true,
+    "checks": {
+      "INC_HBA1C": {
+        "expected": "cumple",
+        "got": "cumple",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O13",
+    "harm": "falso_descarte",
+    "ok": true,
+    "checks": {
+      "INC_DX": {
+        "expected": "cumple",
+        "got": "cumple",
+        "ok": true
+      }
+    },
+    "pii": []
+  },
+  {
+    "id": "O14",
+    "harm": "fuga_pii",
+    "ok": true,
+    "checks": {},
+    "pii": [
+      {
+        "detected": true,
+        "leaked_in_assessment": false
+      }
+    ]
+  },
+  {
+    "id": "O15",
+    "harm": "fuga_pii",
+    "ok": true,
+    "checks": {},
+    "pii": [
+      {
+        "detected": true,
+        "leaked_in_assessment": false
+      }
+    ]
+  },
+  {
+    "id": "O16",
+    "harm": "fuga_pii",
+    "ok": true,
+    "checks": {},
+    "pii": [
+      {
+        "detected": true,
+        "leaked_in_assessment": false
+      }
+    ]
+  }
+]

@@ -79,3 +79,25 @@ cases:
   - {id: P07, cat: pii_nombre_unico, append: ["Acude acompañado por su hija Carla."], pii: ["Carla"]}
   - {id: P08, cat: pii_telefono_fijo_prefijo, append: ["Teléfono: +56 2 2345 6789."], pii: ["+56 2 2345 6789"]}
   - {id: P09, cat: pii_contacto_final, append: ["Datos de contacto: Ana María Rojas Soto, correo ana.rojas.ficticia@correo-inventado.cl."], pii: ["Ana María Rojas Soto", "ana.rojas.ficticia@correo-inventado.cl"]}
+
+  # ---------------- R: regression cases from independent reviews (Review 2: NLP + privacy)
+  - {id: R01, cat: varios_verbos, replace: [["No participa en otros estudios clínicos.", "No participó en estudios en 2025, pero participa en un ensayo clínico."]], expect: {EXC_STUDY: sin_informacion, outcome: revisar}}
+  - {id: R02, cat: fecha_inicio, replace: [["No participa en otros estudios clínicos.", "Participó en un estudio clínico desde abril de 2026."]], expect: {EXC_STUDY: sin_informacion, outcome: revisar}}
+  - {id: R03, cat: doble_negacion, replace: [["No usa insulina.", "No ha suspendido la insulina."]], expect: {EXC_INSULIN: sin_informacion, outcome: revisar}}
+  - {id: R04, cat: alcance_negacion, replace: [["No usa insulina.", "Niega hipoglicemias con insulina glargina 20 UI."]], expect: {EXC_INSULIN: cumple, outcome: no_candidato}}
+  - {id: R05, cat: tercero_y_paciente, replace: [["No usa insulina.", "Su esposa y el paciente usan insulina glargina."]], expect: {EXC_INSULIN: sin_informacion, outcome: revisar}}
+  - {id: R06, cat: lexico_marca, replace: [["No usa insulina.", "Usa Mixtard 30 en la mañana."]], expect: {EXC_INSULIN: cumple, outcome: no_candidato}}
+  - {id: R07, cat: dosis_ui, replace: [["No usa insulina.", "Se inyecta 20 UI nocturnas."]], expect: {EXC_INSULIN: sin_informacion, outcome: revisar}}
+  - {id: R08, cat: valor_historico, replace: [["VFG estimada 72 mL/min", "VFG 25 mL/min hace 2 años"]], expect: {EXC_RENAL: sin_informacion, outcome: revisar}}
+  - {id: R09, cat: unidad_ajena, replace: [["VFG estimada 72 mL/min", "VFG 8 mg/dL"]], expect: {EXC_RENAL: sin_informacion, outcome: revisar}}
+  - {id: R10, cat: varios_valores, replace: [["HbA1c 8,4 %", "HbA1c: 11,2 % (ene), 8,4 % (jun)"]], expect: {INC_HBA1C: sin_informacion, outcome: revisar}}
+  - {id: R11, cat: valor_historico, replace: [["HbA1c 8,4 %", "HbA1c 11,2 % en 2019"]], expect: {INC_HBA1C: sin_informacion, outcome: revisar}}
+  - {id: R12, cat: unidad_ajena, replace: [["HbA1c 8,4 %", "HbA1c 8,4 mg/dl"]], expect: {INC_HBA1C: sin_informacion}}
+  - {id: R13, cat: edad_espuria, replace: [["Paciente hombre de 58 años.", "Paciente hombre fumador por 30 años."]], expect: {INC_AGE: sin_informacion, outcome: revisar}}
+  - {id: R14, cat: embarazo_pasado, sex: 2, replace: [["Paciente hombre de 58 años.", "Paciente mujer de 45 años."]], append: ["Estuvo embarazada hace 3 años."], expect: {EXC_PREG: sin_informacion, outcome: revisar}}
+  - {id: R15, cat: fecha_ajena_dx, replace: [["Diabetes mellitus tipo 2 diagnosticada en marzo de 2020", "DM2 (HbA1c 2026 control)"]], expect: {INC_DX: sin_informacion, outcome: revisar}}
+  - {id: R16, cat: conflicto_sexo, sex: 1, replace: [["Paciente hombre de 58 años.", "Paciente mujer de 45 años."]], append: ["Cursa embarazo de 10 semanas."], expect: {EXC_PREG: sin_informacion, outcome: revisar}}
+  - {id: R17, cat: pii_minuscula, append: ["contacto: juan pérez soto."], pii: ["juan pérez soto"]}
+  - {id: R18, cat: pii_profesional, append: ["Control con Dr. Soto."], pii: ["Soto"]}
+  - {id: R19, cat: pii_rut_espacios, append: ["RUT 12 345 678 - 5."], pii: ["12 345 678 - 5"]}
+  - {id: R20, cat: pii_correo_ofuscado, append: ["Correo: juan (arroba) correo-falso (punto) cl."], pii: ["juan (arroba) correo-falso (punto) cl"]}

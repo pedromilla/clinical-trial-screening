@@ -1,0 +1,152 @@
+"""Shared UI helpers: data loading, labels, status badges and the fixed disclaimer."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from isec import audit  # noqa: E402
+from isec.config import load_protocol  # noqa: E402
+
+OUT = ROOT / "data" / "output"
+DB = ROOT / "data" / "runtime" / "audit.db"
+REPORTS = ROOT / "reports"
+
+OUTCOME = {
+    "posible_candidato": {"label": "Posible candidato", "icon": ":material/check_circle:", "color": "#0a7d1f", "bg": "#e6f4e9"},
+    "revisar": {"label": "Revisar", "icon": ":material/error:", "color": "#8a5a00", "bg": "#fff4d6"},
+    "no_candidato": {"label": "No candidato (preliminar)", "icon": ":material/do_not_disturb_on:", "color": "#4b5563", "bg": "#eef0f3"},
+}
+STATUS = {
+    "cumple": "Cumple",
+    "no_cumple": "No cumple",
+    "sin_informacion": "Sin información",
+    "no_aplica": "No aplica",
+}
+# For exclusions «cumple» means the exclusion IS present: say it in words.
+EXCLUSION_STATUS = {
+    "cumple": "Exclusión presente",
+    "no_cumple": "Exclusión descartada",
+    "sin_informacion": "Sin información",
+    "no_aplica": "No aplica",
+}
+STATUS_ICON = {"cumple": "✔", "no_cumple": "✖", "sin_informacion": "?", "no_aplica": "–"}
+PRIORITY = {"alta": "Alta · 1 dato pendiente", "media": "Media", "baja": "Baja · ≥ 3 pendientes"}
+FLAGS = {
+    "contradiction": "Evidencia contradictoria en la nota",
+    "imprecise_date": "La fecha (mes o año) cruza el umbral",
+    "unit_inferred": "Unidad no escrita: se asumió la del protocolo",
+    "implicit_med_list": "Inferido de una lista de medicamentos sin insulina",
+    "dm2_without_date": "DM2 sin fecha de diagnóstico",
+    "evidence_rejected": "Cita rechazada por contener datos protegidos",
+    "historical": "Valor o mención descrita como previa",
+    "insulin_historical": "Insulina suspendida o histórica",
+    "insulin_irrealis": "Insulina planificada, no en uso",
+    "insulin_uncertain": "Mención incierta de insulina",
+    "insulin_unrecognized": "Término de insulina no reconocido",
+    "creatinine_only": "Solo creatinina: el protocolo exige VFG",
+    "renal_text_without_vfg": "Insuficiencia renal descrita sin VFG",
+    "age_unknown_applicability": "Sin edad no se sabe si el criterio aplica",
+    "sex_conflict": "Sexo estructurado distinto del texto",
+    "current_only_negation": "Solo se niega participación actual",
+    "past_without_date": "Participación previa sin fecha de término",
+    "open_med_list": "Lista de medicamentos abierta («otros/etc.»)",
+    "operator_value": "Valor informado con operador (<, >)",
+    "target_value_ignored": "Se ignoró una meta terapéutica",
+    "multiple_values": "Varios valores concordantes",
+    "other_diabetes_type": "Otro tipo de diabetes",
+    "diabetes_type_unspecified": "Diabetes sin tipo especificado",
+    "pending_test": "Test solicitado sin resultado",
+    "uncertain": "Mención incierta",
+    "date_day": "Fecha exacta",
+    "date_month": "Fecha con precisión de mes",
+    "date_year": "Fecha con precisión de año",
+    "date_relative": "Fecha relativa («hace N»)",
+}
+CRITERION_ORDER = ["INC_AGE", "INC_DX", "INC_HBA1C", "EXC_PREG", "EXC_RENAL", "EXC_INSULIN", "EXC_STUDY"]
+
+
+def page_header(title: str, subtitle: str | None = None) -> None:
+    """Title plus the fixed, always-visible disclaimer."""
+    st.title(title)
+    if subtitle:
+        st.caption(subtitle)
+    st.warning("**Preevaluación automática sobre datos 100 % ficticios.** No es un diagnóstico ni una decisión: "
+               "la elegibilidad la determina exclusivamente el equipo médico. Nunca contactar pacientes desde esta herramienta.",
+               icon=":material/info:")
+
+
+@st.cache_resource
+def protocol():
+    return load_protocol(ROOT / "config" / "protocols" / "EST-01.yaml")
+
+
+@st.cache_data
+def load_json(name: str, mtime: float):  # mtime busts the cache when the pipeline re-runs
+    return json.loads((OUT / name).read_text(encoding="utf-8"))
+
+
+def read(name: str):
+    path = OUT / name
+    if not path.exists():
+        return None
+    return load_json(name, path.stat().st_mtime)
+
+
+def require_outputs() -> list[dict]:
+    """Assessments or a clear empty state with the command to generate them."""
+    data = read("assessments.json")
+    if data is None:
+        st.info("Aún no hay resultados. Ejecuta el procesamiento local:")
+        st.code(".venv\\Scripts\\python -m isec run", language="powershell")
+        st.stop()
+    return data
+
+
+def short_names() -> dict[str, str]:
+    return {c.id: c.short for c in protocol().criteria}
+
+
+def display_names() -> dict[str, str]:
+    return {c.id: c.display for c in protocol().criteria}
+
+
+def notice_status() -> dict[str, str]:
+    return audit.current_status(DB)
+
+
+def worklist_frame(assessments: list[dict]) -> pd.DataFrame:
+    """One row per note for tables and filters (IDs and states only)."""
+    names = short_names()
+    status = notice_status()
+    rank = {"posible_candidato": 0, "revisar": 1, "no_candidato": 2}
+    prank = {"alta": 0, "media": 1, "baja": 2, None: 3}
+    rows = []
+    for a in assessments:
+        rows.append({
+            "Código": a["paciente_id"],
+            "Resultado": OUTCOME[a["outcome"]]["label"],
+            "Prioridad": PRIORITY.get(a["review_priority"], "—"),
+            "Pendiente de revisión": ", ".join(names[c] for c in a["pending"]) or "—",
+            "Motivo de descarte": ", ".join(names[c] for c in a["failing"]) or "—",
+            "Estado del aviso": status.get(a["nota_id"], "sin aviso"),
+            "Médico": a["medico_id"],
+            "_outcome": a["outcome"], "_rank": rank[a["outcome"]], "_prank": prank[a["review_priority"]],
+            "_nota": a["nota_id"], "_n_pending": len(a["pending"]),
+        })
+    return pd.DataFrame(rows).sort_values(["_rank", "_prank", "_n_pending", "Código"]).reset_index(drop=True)
+
+
+def outcome_badge(outcome: str) -> str:
+    o = OUTCOME[outcome]
+    return f"{o['icon']} **{o['label']}**"
+
+
+def status_text(ctype: str, status: str) -> str:
+    table = EXCLUSION_STATUS if ctype == "exclusion" else STATUS
+    return f"{STATUS_ICON[status]} {table[status]}"

@@ -13,10 +13,14 @@ _PARTICLE = r"(?:de|del|la|las|los|y|van|von)"
 _NAME_SEQ = rf"{_CAP}(?:\s+(?:{_PARTICLE}\s+)?{_CAP}){{0,4}}"
 
 PATTERNS: dict[str, list[re.Pattern[str]]] = {
-    "EMAIL": [re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")],
+    "EMAIL": [
+        re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+"),
+        re.compile(r"(?i:[\w.+\-]+\s*(?:\(arroba\)|\[arroba\]|\sarroba\s)\s*[\w\-]+(?:\s*(?:\.|\(punto\)|\spunto\s)\s*[\w\-]+)+)"),
+    ],
     "RUT": [
         re.compile(r"\b\d{1,2}\.\d{3}\.\d{3}\s?-\s?[\dkK]\b"),
         re.compile(r"\b\d{7,8}\s?-\s?[\dkK]\b"),
+        re.compile(r"\b\d{1,2}[ .]\d{3}[ .]\d{3}\s*-\s*[\dkK]\b"),
         re.compile(r"(?i:\bru[tn]\b)\s*:?\s*(\d[\d.]{5,10}\s?-?\s?[\dkK])\b"),
     ],
     "PHONE": [
@@ -26,7 +30,9 @@ PATTERNS: dict[str, list[re.Pattern[str]]] = {
     ],
     "NAME": [
         # Trigger-based: the token sequence after a contact/name cue.
-        re.compile(rf"\b(?i:datos de contacto|contacto|nombre|paciente|sr\.|sra\.|srta\.|don|doña"
+        # Explicit cue + colon: capture the following words even in lowercase.
+        re.compile(r"\b(?i:datos de contacto|contacto|nombre(?: completo)?)\s*:\s*([^\W\d_]+(?:\s+[^\W\d_]+){1,4})(?=\s*[,.;]|\s*$)"),
+        re.compile(rf"\b(?i:datos de contacto|contacto|nombre|paciente|sr\.|sra\.|srta\.|dr\.|dra\.|doctor|doctora|don|doña"
                    rf"|acompañad[oa] (?:por|de)(?: su \w+)?)\s*:?\s*({_NAME_SEQ})"),
     ],
 }
@@ -44,6 +50,8 @@ CAPITALIZED_ALLOWLIST = {
     Ejercicio Última Último Próximo Buena Mala Función Renal Correo Teléfono Contacto Dr Dra Sr Sra Doña Don Nombre
     Ecografía Fondo Ojo Laboratorio Examen Físico Sistema Atención Primaria Cesfam Hospital Clínica Policlínico
     Endocrinología Medicina Interna Nefrología Diabetología Nutrición Enfermería Programa Cardiovascular
+    Mixtard Basaglar Abasaglar Fiasp Ryzodeg Insulatard Actrapid Humulin Glargina Detemir Degludec Lispro Aspart
+    Jardiance Januvia Trayenta Forxiga Ozempic Victoza Trulicity Glucophage Galvus Xigduo Synjardy Usa Usuario
     """.split()
 }
 

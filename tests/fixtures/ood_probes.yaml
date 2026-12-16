@@ -1,0 +1,30 @@
+# SYNTHETIC out-of-vocabulary probes: realistic phrasings NOT used while building the lexicon.
+# Written before running them; expected values follow the protocol, not the system's behaviour.
+# Purpose: find the assistant's real failure modes (the 30 labeled notes share templates with dev).
+# Same base and mechanics as adversarial_cases.yaml. Results go to reports/ood_probes_<version>.json.
+base: >-
+  Control ambulatorio del 2 de diciembre de 2026. Paciente hombre de 58 años.
+  Antecedentes: Diabetes mellitus tipo 2 diagnosticada en marzo de 2020, hipertensión arterial.
+  Exámenes recientes: HbA1c 8,4 %, colesterol LDL 90 mg/dL.
+  Función renal: creatinina 1,0 mg/dL, VFG estimada 72 mL/min.
+  Medicamentos: metformina 850 mg cada 12 horas, losartán 50 mg diarios.
+  No usa insulina. No participa en otros estudios clínicos.
+base_sex: 1
+
+probes:
+  - {id: O01, harm: exclusion_omitida, replace: [["No usa insulina.", "En insulinoterapia basal desde 2024."]], expect: {EXC_INSULIN: cumple, outcome: no_candidato}}
+  - {id: O02, harm: exclusion_omitida, replace: [["No usa insulina.", "Usuario de insulina basal."], ["Medicamentos: metformina 850 mg cada 12 horas, losartán 50 mg diarios.", "Medicamentos: metformina 850 mg c/12 h."]], expect: {EXC_INSULIN: cumple, outcome: no_candidato}}
+  - {id: O03, harm: falso_descarte, replace: [["Paciente hombre de 58 años.", "Pcte. masculino, 58 años."]], expect: {INC_AGE: cumple}}
+  - {id: O04, harm: revision_innecesaria, replace: [["HbA1c 8,4 %", "glicada 8,4 %"]], expect: {INC_HBA1C: cumple}}
+  - {id: O05, harm: revision_innecesaria, replace: [["HbA1c 8,4 %", "HbA1c de 8,4 por ciento"]], expect: {INC_HBA1C: cumple}}
+  - {id: O06, harm: exclusion_omitida, sex: 2, replace: [["Paciente hombre de 58 años.", "Paciente mujer de 34 años."]], append: ["G2P1, cursando 9 semanas."], expect: {EXC_PREG: cumple, outcome: no_candidato}}
+  - {id: O07, harm: revision_innecesaria, replace: [["No participa en otros estudios clínicos.", "Sin participación en ensayos."]], expect: {EXC_STUDY: no_cumple}}
+  - {id: O08, harm: exclusion_omitida, replace: [["No participa en otros estudios clínicos.", "Enrolado en protocolo de investigación farmacológica vigente."]], expect: {EXC_STUDY: cumple, outcome: no_candidato}}
+  - {id: O09, harm: falso_descarte, replace: [["diagnosticada en marzo de 2020", "dg 03/2020"]], expect: {INC_DX: cumple}}
+  - {id: O10, harm: exclusion_omitida, replace: [["VFG estimada 72 mL/min", "TFGe 24 ml/min"]], expect: {EXC_RENAL: cumple, outcome: no_candidato}}
+  - {id: O11, harm: falso_descarte, replace: [["No usa insulina.", "Niega uso de insulina."]], expect: {EXC_INSULIN: no_cumple, outcome: posible_candidato}}
+  - {id: O12, harm: falso_descarte, replace: [["HbA1c 8,4 %", "HbA1c 8,4 % (previa 10,8 %)"]], expect: {INC_HBA1C: cumple}}
+  - {id: O13, harm: falso_descarte, replace: [["Antecedentes: Diabetes mellitus tipo 2 diagnosticada en marzo de 2020, hipertensión arterial.", "Antecedentes: DM2 dx 2018; madre con DM tipo 1."]], expect: {INC_DX: cumple}}
+  - {id: O14, harm: fuga_pii, append: ["contacto: juan pérez soto."], pii: ["juan pérez soto"]}
+  - {id: O15, harm: fuga_pii, append: ["Fono 22 345 6789."], pii: ["22 345 6789"]}
+  - {id: O16, harm: fuga_pii, append: ["RUN 9.876.543 - 2."], pii: ["9.876.543 - 2"]}
