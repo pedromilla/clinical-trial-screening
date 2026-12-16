@@ -193,6 +193,44 @@ def test_audit_is_append_only_and_validates_ids(tmp_path):
     con.close()
 
 
+def test_objection_only_for_no_candidato_and_is_kept(tmp_path):
+    db = tmp_path / "a.db"
+    kw = dict(nota_id="NOTA-901", paciente_id="PAC-901", medico_id="MED-01", protocol_version="1.0.0")
+    with pytest.raises(ValueError):
+        audit.record(db, event="objected", proposed_outcome="revisar", **kw)
+    audit.record(db, event="objected", proposed_outcome="no_candidato", **kw)
+    assert audit.current_status(db)["NOTA-901"] == "objetado"
+    assert set(audit.objections(db, "1.0.0")) == {"NOTA-901"}
+    assert audit.objections(db, "2.0.0") == {}
+
+
+def test_old_audit_db_is_migrated_without_losing_rows(tmp_path):
+    db = tmp_path / "old.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+        CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, ts_utc TEXT NOT NULL, run_id TEXT,
+          nota_id TEXT NOT NULL, paciente_id TEXT NOT NULL, medico_id TEXT NOT NULL, protocol_version TEXT NOT NULL,
+          proposed_outcome TEXT NOT NULL,
+          event TEXT NOT NULL CHECK (event IN ('notice_created','seen','accepted','discarded')),
+          reason_code TEXT NOT NULL DEFAULT '');
+        CREATE TRIGGER events_no_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'append-only'); END;
+        INSERT INTO events VALUES (7, '2026-12-16T00:00:00+00:00', 'r', 'NOTA-902', 'PAC-902', 'MED-01', '1.0.0',
+          'revisar', 'notice_created', '');
+        INSERT INTO events VALUES (9, '2026-12-16T00:01:00+00:00', NULL, 'NOTA-903', 'PAC-903', 'MED-01', '1.0.0',
+          'no_candidato', 'seen', '');""")
+    con.close()
+    audit.record(db, event="objected", proposed_outcome="no_candidato", nota_id="NOTA-903", paciente_id="PAC-903",
+                 medico_id="MED-01", protocol_version="1.0.0")
+    rows = audit.history(db)
+    assert [r["id"] for r in rows] == [10, 9, 7] and rows[0]["event"] == "objected"
+    con = sqlite3.connect(db)
+    assert con.execute("PRAGMA user_version").fetchone()[0] == 1
+    for stmt in ("DELETE FROM events", "UPDATE events SET event='seen'"):
+        with pytest.raises(sqlite3.DatabaseError):
+            con.execute(stmt)
+    con.close()
+
+
 def test_schema_rejects_bad_ids():
     with pytest.raises(Exception):
         make_note("x").model_copy(update={}).__class__(nota_id="N1", paciente_id="PAC-1", tipo_identificador=7,

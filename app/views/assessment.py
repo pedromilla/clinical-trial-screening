@@ -6,8 +6,8 @@ import sqlite3
 import pandas as pd
 import streamlit as st
 
-from common import (CRITERION_ORDER, DB, FLAGS, OUTCOME, PRIORITY, audit, display_names, page_header, protocol, read,
-                    require_outputs, status_text, worklist_frame)
+from common import (CRITERION_ORDER, DB, FLAGS, OUTCOME, PRIORITY, audit, display_names, objections, outcome_label,
+                    page_header, protocol, read, require_outputs, status_text, utc, worklist_frame)
 
 page_header("Ficha de preevaluación")
 A = require_outputs()
@@ -25,15 +25,16 @@ displays = display_names()
 hist = [e for e in audit.history(DB) if e["nota_id"] == nota]
 physician = [e for e in hist if e["event"] != "notice_created"]
 last = physician[-1] if physician else None
+objected_at = objections().get(nota) if a["outcome"] == "no_candidato" else None
 
 # 1 — Preliminary outcome (text + icon + color) and the current physician decision
 with st.container(border=True):
     st.markdown(f"<div role='status' style='background:{o['bg']};color:{o['color']};padding:10px 14px;border-radius:6px;"
-                f"font-size:1.25rem;font-weight:600'>{a['paciente_id']} — {o['label']}</div>", unsafe_allow_html=True)
+                f"font-size:1.25rem;font-weight:600'>{a['paciente_id']} — {outcome_label(a['outcome'], bool(objected_at))}</div>", unsafe_allow_html=True)
     st.markdown(f"**Conclusión del motor:** {a['outcome_reason']}.")
     if last:
         reason = f" · motivo: {audit.REASONS[last['reason_code']]}" if last["reason_code"] else ""
-        st.markdown(f"**Decisión registrada del médico:** {audit.ACTION_LABEL[last['event']]} · {last['ts_utc']} UTC{reason}")
+        st.markdown(f"**Decisión registrada del médico:** {audit.ACTION_LABEL[last['event']]} · {utc(last['ts_utc'])}{reason}")
     else:
         st.markdown("**Decisión registrada del médico:** ninguna todavía")
     meta = [f"Médico tratante: {a['medico_id']}", f"Protocolo {a['protocol_id']} v{a['protocol_version']}"]
@@ -77,6 +78,15 @@ def register(event: str, reason_code: str = "") -> None:
 if notice is None:
     st.info("Sin aviso: el resultado preliminar es «No candidato» con evidencia válida de una exclusión o inclusión "
             "incumplida (ver abajo). La ficha queda disponible para auditoría y revisión médica.", icon=":material/info:")
+    if objected_at:
+        st.warning(f"**Descarte objetado por el médico tratante** el {utc(objected_at)}. El resultado del motor no cambia; "
+                   "la etiqueta «objetado» queda en esta ficha y en la lista de trabajo.", icon=":material/flag:")
+    elif a["outcome"] == "no_candidato":
+        with st.popover("Objetar este «No candidato»", icon=":material/flag:"):
+            st.markdown("Registra que no estás de acuerdo con el descarte preliminar. El resultado del motor no cambia "
+                        "y la ficha queda marcada como **objetada**. La objeción no se puede retirar.")
+            if st.button("Confirmar objeción", type="primary", use_container_width=True):
+                register("objected")
 else:
     st.markdown(f"> {notice['text']}")
     st.caption(f"{notice['word_count']} palabras (máximo {protocol().notice['max_words']}).")

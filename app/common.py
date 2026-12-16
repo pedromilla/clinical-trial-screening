@@ -22,6 +22,7 @@ OUTCOME = {
     "revisar": {"label": "Revisar", "icon": ":material/error:", "color": "#8a5a00", "bg": "#fff4d6"},
     "no_candidato": {"label": "No candidato (preliminar)", "icon": ":material/do_not_disturb_on:", "color": "#4b5563", "bg": "#eef0f3"},
 }
+OBJECTED_LABEL = "objetado por el médico"
 STATUS = {
     "cumple": "Cumple",
     "no_cumple": "No cumple",
@@ -120,17 +121,34 @@ def notice_status() -> dict[str, str]:
     return audit.current_status(DB)
 
 
+def objections() -> dict[str, str]:
+    """Notes whose «No candidato» the treating physician objected, with the first objection time (UTC)."""
+    return audit.objections(DB, protocol().version)
+
+
+def utc(ts: str) -> str:
+    """ISO timestamp from the audit log as «AAAA-MM-DD hh:mm UTC»."""
+    return f"{ts[:16].replace('T', ' ')} UTC"
+
+
+def outcome_label(outcome: str, objected: bool) -> str:
+    """Outcome label; an objected «No candidato» always carries the objection tag."""
+    label = OUTCOME[outcome]["label"]
+    return f"{label} · {OBJECTED_LABEL}" if objected and outcome == "no_candidato" else label
+
+
 def worklist_frame(assessments: list[dict]) -> pd.DataFrame:
     """One row per note for tables and filters (IDs and states only)."""
     names = short_names()
     status = notice_status()
+    objected = objections()
     rank = {"posible_candidato": 0, "revisar": 1, "no_candidato": 2}
     prank = {"alta": 0, "media": 1, "baja": 2, None: 3}
     rows = []
     for a in assessments:
         rows.append({
             "Código": a["paciente_id"],
-            "Resultado": OUTCOME[a["outcome"]]["label"],
+            "Resultado": outcome_label(a["outcome"], a["nota_id"] in objected),
             "Prioridad": PRIORITY.get(a["review_priority"], "—"),
             "Pendiente de revisión": ", ".join(names[c] for c in a["pending"]) or "—",
             "Motivo de descarte": ", ".join(names[c] for c in a["failing"]) or "—",

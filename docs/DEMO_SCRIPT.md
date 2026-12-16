@@ -42,7 +42,8 @@ nota. Hay un escáner de fugas en todas las salidas y logs, filtro de logs, ning
 Las entradas quedan fuera de git (solo su hash). La app nunca lee el paquete original.
 
 **7. ¿Qué pasa si el NLP se equivoca?** El diseño hace que el error más probable (vocabulario desconocido) termine en
-`revisar`, que es más carga pero no una pérdida. El médico ve la cita y puede descartar o aceptar evaluar. Cada error
+`revisar`, que es más carga pero no una pérdida. El médico ve la cita y puede descartar o aceptar evaluar; si cree que un
+«No candidato» es un error, lo objeta y la ficha queda marcada como objetada en el registro. Cada error
 nuevo se convierte en un caso de regresión. El riesgo residual es una exclusión expresada con palabras
 desconocidas cuando además hay evidencia implícita en contra.
 

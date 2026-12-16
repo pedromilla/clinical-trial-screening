@@ -10,13 +10,13 @@ A = require_outputs()
 df = worklist_frame(A)
 
 f1, f2, f3, f4 = st.columns([2, 2, 2, 2])
-outcomes = f1.multiselect("Resultado", [o["label"] for o in OUTCOME.values()],
-                          default=[OUTCOME["posible_candidato"]["label"], OUTCOME["revisar"]["label"]], placeholder="Todos")
+outcomes = f1.multiselect("Resultado", list(OUTCOME), default=["posible_candidato", "revisar"],
+                          format_func=lambda k: OUTCOME[k]["label"], placeholder="Todos")
 doctors = f2.multiselect("Médico", sorted(df["Médico"].unique()), placeholder="Todos")
 states = f3.multiselect("Estado del aviso", sorted(df["Estado del aviso"].unique()), placeholder="Todos")
 query = f4.text_input("Buscar código", placeholder="PAC-3…").strip().upper()
 
-view = df[df["Resultado"].isin(outcomes)] if outcomes else df
+view = df[df["_outcome"].isin(outcomes)] if outcomes else df
 if doctors:
     view = view[view["Médico"].isin(doctors)]
 if states:

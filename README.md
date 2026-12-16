@@ -28,7 +28,9 @@ Pre-screen each note against EST-01 and produce a structured assessment:
 - a preliminary outcome;
 - a notice of 60 words or fewer for the treating physician, identified only by `PAC-###`.
 
-Every physician action (seen / accepts to evaluate / discards) is recorded in an append-only log.
+Every physician action (seen / accepts to evaluate / discards) is recorded in an append-only log. A `no_candidato`
+has no notice, but the physician can **object** to it: the engine's outcome stays, and the note is permanently
+tagged «objetado por el médico» in the assessment and the worklist (DEC-021).
 
 ## 3. End users
 

@@ -3,7 +3,7 @@
 Actualizado: 2026-12-16. Para retomar: leer este archivo, `git log --oneline`, `git status` y `docs/DECISION_LOG.md`.
 
 ## Etapa actual
-Etapas 0–9 cerradas en local. Falta la decisión del usuario sobre 2 puntos de dominio y la autorización para cualquier push.
+Etapas 0–9 cerradas en local; DEC-021 (objeción del médico) implementada. Falta una decisión de método del usuario y la autorización para cualquier push.
 
 ## Etapas completadas
 | Etapa | Resultado | Commit |
@@ -13,27 +13,30 @@ Etapas 0–9 cerradas en local. Falta la decisión del usuario sobre 2 puntos de
 | 2 Estrategia | MECE, FODA/TOWS, comparación ponderada, escenarios A–D; `ARCHITECTURE.md`, `DECISION_LOG.md` | `94734e4` |
 | 3–4 NLP y motor | Paquete `src/isec/`, protocolo YAML, avisos, auditoría SQLite; v1 congelado | `c6bb0ad` |
 | R2 + v1.1 | 14 hallazgos NLP + privacidad corregidos, casos R01–R20 | `e4b0842` |
-| 5 Evaluación | `VALIDATION_REPORT.md`, `reports/metrics_v1*.json`, sondas v1/v1.1 | este hito |
-| 6 App | 5 pantallas Streamlit verificadas en el navegador a 1440 px; mejoras de R4 | este hito |
-| 7–9 Calidad y docs | README (18 secciones), MODEL_CARD, DEMO_SCRIPT, REVIEW_LOG, R3 y R4 consolidadas | este hito |
+| 5 Evaluación | `VALIDATION_REPORT.md`, `reports/metrics_v1*.json`, sondas v1/v1.1 | `4cd0cdf` |
+| 6 App | 5 pantallas Streamlit verificadas en el navegador a 1440 px; mejoras de R4 | `4cd0cdf` |
+| 7–9 Calidad y docs | README (18 secciones), MODEL_CARD, DEMO_SCRIPT, REVIEW_LOG, R3 y R4 consolidadas | `4cd0cdf` |
+| DEC-021 | El médico puede objetar un `no_candidato`; etiqueta permanente «objetado por el médico»; migración del registro a esquema v1 | este hito |
 
 ## Decisiones relevantes
 DEC-001 arquitectura híbrida determinista · DEC-004 separación dev/test y congelamiento · DEC-013 métrica principal =
-descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados.
+descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato`.
 
 ## Pruebas ejecutadas (última corrida)
-- `pytest`: 220 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad).
+- `pytest`: 222 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad).
 - Pipeline: 60 notas → 20 posibles candidatos / 12 revisar / 28 no candidatos; 32 avisos (máx. 39 palabras); 0 fugas; 410/410 citas válidas.
 - Evaluación (30 etiquetadas): 0/10 descartes erróneos frente a 5/10 del baseline; macro-F1 1,00 frente a 0,39.
 - Sondas fuera de vocabulario: 11/16 en v1.1 (5 fallas hacia el lado seguro).
-- App: las 5 pantallas cargan; el registro de la decisión y el bloqueo de duplicados se verificaron en el navegador.
+- App: las 5 pantallas cargan; el registro de la decisión, el bloqueo de duplicados y la objeción de un `no_candidato`
+  (etiqueta en ficha, lista y filtro) se verificaron en el navegador. La migración del registro conserva filas e ids.
 
 ## Problemas pendientes
-1. **Dominio (usuario):** ¿puede el médico objetar un `no_candidato` desde la ficha? (DEC-021)
-2. **Método (usuario):** ¿agregar la regla con negación posterior como segundo baseline formal?
-3. Medios abiertos de R4: criterios resueltos compactos, botón «Abrir ficha».
-4. Riesgo residual de PII: nombre de un pariente en minúscula sin disparador.
-5. Léxico: «glicada», «Pcte. masculino», «ensayos», «cursando N semanas» (sondas O03, O04, O06, O07).
+1. **Método (usuario):** ¿agregar la regla con negación posterior como segundo baseline formal?
+2. Medios abiertos de R4: criterios resueltos compactos, botón «Abrir ficha».
+3. Riesgo residual de PII: nombre de un pariente en minúscula sin disparador.
+4. Léxico: «glicada», «Pcte. masculino», «ensayos», «cursando N semanas» (sondas O03, O04, O06, O07).
+5. Los `no_candidato` objetados no aparecen en el filtro por defecto de la lista (posibles candidatos y revisar);
+   se ven con el filtro «Estado del aviso = objetado».
 
 ## Próximo paso
-Respuesta del usuario a los puntos 1–2; luego, si lo autoriza, publicar el repositorio (push) sin `data/`.
+Respuesta del usuario al punto 1; luego, si lo autoriza, publicar el repositorio (push) sin `data/`.

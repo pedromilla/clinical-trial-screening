@@ -45,7 +45,7 @@ data/output/*.json  ──►  app/ (Streamlit, solo lectura + acciones del méd
 | `evidence.py` | Valida citas (literal + sin PII); degrada a `sin_informacion` si falla | Extraer |
 | `engine.py` | Resultado (`posible_candidato` / `no_candidato` / `revisar`) y prioridad | NLP, archivos |
 | `notices.py` | Aviso ≤ 60 palabras con conteo y prueba | Contactar pacientes |
-| `audit.py` | SQLite append-only: fecha, nota, resultado, estado del aviso, acción | Guardar texto |
+| `audit.py` | SQLite append-only: fecha, nota, resultado, estado del aviso, acción (incluida la objeción a un `no_candidato`) | Guardar texto |
 | `baseline.py` | Regla simple de palabras clave (comparación) | Usarse en producción |
 | `evaluation.py` | Métricas, matrices, por criterio, Wilson, errores | Cambiar predicciones |
 | `pipeline.py` / `__main__.py` | Orquesta el lote y escribe salidas + manifiesto | Lógica propia |
@@ -80,7 +80,8 @@ nuevo; un tipo de criterio nuevo requiere un extractor nuevo con sus pruebas.
 ## Persistencia y trazabilidad
 - `data/output/assessments.json`, `notices.json`, `evaluation.json`, `privacy_report.json`,
   `run_manifest.json` (run_id, hora UTC, commit git, hash del protocolo y de las entradas).
-- `data/runtime/audit.db` (SQLite): eventos de aviso y acciones del médico.
+- `data/runtime/audit.db` (SQLite): eventos de aviso y acciones del médico. Esquema versionado con `PRAGMA user_version`;
+  la v1 agrega el evento `objected` y migra un archivo anterior en una transacción que copia filas e ids sin cambios.
 - `logs/isec.log`: solo IDs, estados y conteos; filtro de logging que redacta patrones de PII.
 - Minimización (DEC-018): ni el texto original ni el protegido se escriben a disco; `assessments.json` guarda
   solo citas validadas, valores extraídos y estados. La app no lee `data/input/`.

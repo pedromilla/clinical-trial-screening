@@ -51,7 +51,7 @@ O14 (dato personal, crítico) quedaron corregidas; O12 (revisión innecesaria, m
 | La decisión del médico quedaba al fondo de la ficha | alto | Corregido: va antes de la evidencia |
 | Sin estado de decisión visible; cada clic duplicaba el evento | alto | Corregido: estado en el encabezado; los duplicados se bloquean (verificado en el navegador) |
 | «Descartar» registraba un motivo preseleccionado | alto | Corregido: el motivo es opcional y parte en «Sin motivo indicado» |
-| `no_candidato` no tiene vía para que el médico objete | medio | **Pendiente de decisión del usuario** (DEC-021); el texto lo explica |
+| `no_candidato` no tiene vía para que el médico objete | medio | Corregido (DEC-021, decisión del usuario): botón «Objetar» con confirmación y etiqueta permanente «objetado por el médico»; verificado en el navegador |
 | Criterios sin priorizar | medio | Parcial: los criterios sin información van primero en cada bloque |
 | Cita literal y lectura del motor poco diferenciadas | medio | Corregido: rótulos e íconos distintos, cuerpo normal |
 | Aviso fijo en ámbar, igual que «Revisar» | medio | Corregido: aviso informativo azul |
@@ -66,5 +66,5 @@ O14 (dato personal, crítico) quedaron corregidas; O12 (revisión innecesaria, m
 ## Consolidación
 - Críticos: 9 hallazgos (15 casos) en R1, R2 y las sondas; todos corregidos y fijados como regresión.
 - Altos: 9 hallazgos en R1–R4 y las sondas; todos corregidos.
-- Medios abiertos: 4 (objeción del médico a `no_candidato`, criterios resueltos compactos, botón «Abrir ficha», nombre de pariente en minúscula).
+- Medios abiertos: 3 (criterios resueltos compactos, botón «Abrir ficha», nombre de pariente en minúscula). La objeción a `no_candidato` se cerró con DEC-021.
 - Bajos abiertos: 1 (manejo de un JSON corrupto en la app).
