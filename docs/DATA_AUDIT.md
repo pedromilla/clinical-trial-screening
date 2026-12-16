@@ -112,7 +112,7 @@ nivel de frase antes de congelar v1):
 | INC_HBA1C | inclusión | 7,5 ≤ HbA1c ≤ 10,0 | valor numérico | % | último valor informado | sin_informacion | HbA1c, hemoglobina glicosilada/glicada, valor sin «%» |
 | EXC_PREG | exclusión | embarazo actual | afirmación o test | – | actual (no antecedentes) | sin_informacion; **no_aplica** si hombre o > 50 años | «Test de embarazo negativo», «cursa embarazo de N semanas» |
 | EXC_RENAL | exclusión | VFG < 30 | valor VFG | mL/min | actual | sin_informacion (creatinina sola no basta) | VFG, TFG, eGFR, filtración glomerular |
-| EXC_INSULIN | exclusión | uso actual de insulina | afirmación, negación o lista de medicamentos | – | actual; uso suspendido ≠ actual | sin_informacion | «No usa insulina», «Sin insulina», «insulina glargina 20 UI» |
+| EXC_INSULIN | exclusión | uso actual de insulina | afirmación, negación o lista de medicamentos | – | actual; uso suspendido o histórico → sin_informacion (DEC-008) | sin_informacion | «No usa insulina», «Sin insulina», «insulina glargina 20 UI» |
 | EXC_STUDY | exclusión | participación en otro estudio clínico con fin ≥ ref − 6 meses | afirmación, negación o fecha de término | meses | ventana 2026-06-16 → 2026-12-16 | sin_informacion | «No participa en otros estudios clínicos», «participa actualmente», «terminó en <mes> de <año>» |
 
 ## 6. Problemas detectados
@@ -155,6 +155,6 @@ nivel de frase antes de congelar v1):
 1. Congelar v1 con un commit y registrar su hash antes de la primera evaluación.
 2. Reportar métricas con conteos e intervalos; ninguna afirmación de generalización.
 3. Ampliar con casos adversariales sintéticos rotulados como tales (`tests/fixtures/`).
-4. Pedir al dueño del desafío: confirmar si faltan RUT en el paquete y si «revisar» puede convivir
-   con un motivo de descarte (el protocolo da prioridad al descarte).
+4. Pedir al dueño del desafío que confirme si faltan RUT en el paquete (la prioridad del descarte
+   sobre «revisar» ya está resuelta en el protocolo: «y no hay otro motivo para descartar»).
 5. Para producción: doble anotación de un conjunto real y medición del acuerdo entre anotadores.
