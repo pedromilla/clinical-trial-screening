@@ -1,0 +1,206 @@
+{
+  "inventory": [
+    {
+      "file": "codigos_n231/sexo_biologico_v1.0.0.csv",
+      "bytes": 85,
+      "utf8_bom": true,
+      "line_ending": "CRLF",
+      "lines": 6,
+      "sha256": "8b5af077e0573bb1e4ef48e727d641f9748355af38563a1705ef49b9cd4f9a14"
+    },
+    {
+      "file": "codigos_n231/tipo_identificador_v1.0.0.csv",
+      "bytes": 266,
+      "utf8_bom": true,
+      "line_ending": "CRLF",
+      "lines": 8,
+      "sha256": "d53be323205ff45dcfae7d8b4f4ea4ed49dce463562fab0a2c2e2008004ffa80"
+    },
+    {
+      "file": "CODIGOS_N231.md",
+      "bytes": 1374,
+      "utf8_bom": false,
+      "line_ending": "LF",
+      "lines": 30,
+      "sha256": "1a8639ec4d825047d0ef13d7e9a8d036d0287979419eece143c64de5d5d5867b"
+    },
+    {
+      "file": "criterios_EST-01.md",
+      "bytes": 1793,
+      "utf8_bom": false,
+      "line_ending": "LF",
+      "lines": 33,
+      "sha256": "e83623648fb238505e8142fbdc527342d7ee51235b6572319ad8591233c8aabb"
+    },
+    {
+      "file": "ejemplos_aceptacion.json",
+      "bytes": 939,
+      "utf8_bom": false,
+      "line_ending": "LF",
+      "lines": 23,
+      "sha256": "4103b7252f29219c39d405c549ff229918e3f28cb355842719d1c071ffdc1fb3"
+    },
+    {
+      "file": "etiquetas.csv",
+      "bytes": 2542,
+      "utf8_bom": false,
+      "line_ending": "CRLF",
+      "lines": 31,
+      "sha256": "0a1d52e7dd3af0be781fa5aebb1b2a81a23cdfbed7c6cbc9190658176af4b9c2"
+    },
+    {
+      "file": "LEEME.txt",
+      "bytes": 953,
+      "utf8_bom": false,
+      "line_ending": "LF",
+      "lines": 8,
+      "sha256": "83cac0b0b7c056b05fb352717c489a71e7624cbaf4f94d93a9adaae27c4c2048"
+    },
+    {
+      "file": "notas_clinicas.csv",
+      "bytes": 39135,
+      "utf8_bom": false,
+      "line_ending": "CRLF",
+      "lines": 61,
+      "sha256": "66820543a730d5d15b6eb99ee32b05ff32adb398699219b7e0dbfca2db15c25c"
+    }
+  ],
+  "notes": {
+    "rows": 60,
+    "columns": [
+      "nota_id",
+      "paciente_id",
+      "tipo_identificador",
+      "sexo_biologico_codigo",
+      "medico_id",
+      "texto"
+    ],
+    "dtypes": {
+      "nota_id": "object",
+      "paciente_id": "object",
+      "tipo_identificador": "int64",
+      "sexo_biologico_codigo": "int64",
+      "medico_id": "object",
+      "texto": "object"
+    },
+    "nulls": 0,
+    "unique_nota_id": 60,
+    "unique_paciente_id": 60,
+    "duplicated_text": 0,
+    "empty_text": 0,
+    "words": {
+      "count": 60.0,
+      "mean": 89.3,
+      "std": 4.8,
+      "min": 80.0,
+      "25%": 86.0,
+      "50%": 88.0,
+      "75%": 91.0,
+      "max": 103.0
+    },
+    "notes_outside_80_200_words": 0,
+    "tipo_identificador": {
+      "7": 60
+    },
+    "sexo_biologico_codigo": {
+      "2": 36,
+      "1": 24
+    },
+    "sex_text_mismatch": 0,
+    "medico_id": {
+      "MED-05": 15,
+      "MED-03": 14,
+      "MED-01": 10,
+      "MED-02": 10,
+      "MED-04": 6,
+      "MED-06": 5
+    }
+  },
+  "pii_notes_by_type": {
+    "email": 6,
+    "phone": 4,
+    "rut": 0,
+    "contact_segment": 10
+  },
+  "pii_notes_total": 10,
+  "pii_notes_labeled": 5,
+  "labels": {
+    "rows": 30,
+    "columns": [
+      "nota_id",
+      "resultado",
+      "edad",
+      "diagnostico",
+      "hba1c",
+      "embarazo",
+      "renal",
+      "insulina",
+      "otro_estudio"
+    ],
+    "orphans": [],
+    "duplicates": 0,
+    "nulls": 0,
+    "resultado": {
+      "no_candidato": 14,
+      "candidato": 10,
+      "revisar": 6
+    },
+    "by_criterion": {
+      "edad": {
+        "cumple": 27,
+        "no_cumple": 3
+      },
+      "diagnostico": {
+        "cumple": 26,
+        "no_cumple": 3,
+        "sin_info": 1
+      },
+      "hba1c": {
+        "cumple": 27,
+        "no_cumple": 2,
+        "sin_info": 1
+      },
+      "embarazo": {
+        "no_aplica": 22,
+        "no_cumple": 6,
+        "sin_info": 1,
+        "cumple": 1
+      },
+      "renal": {
+        "no_cumple": 27,
+        "cumple": 2,
+        "sin_info": 1
+      },
+      "insulina": {
+        "no_cumple": 27,
+        "cumple": 2,
+        "sin_info": 1
+      },
+      "otro_estudio": {
+        "no_cumple": 27,
+        "cumple": 2,
+        "sin_info": 1
+      }
+    },
+    "inconsistent_resultado": []
+  },
+  "dev_set": {
+    "notes": 30,
+    "expression_families": {
+      "age": 30,
+      "dx_date_month_year": 28,
+      "dx_since_year": 1,
+      "dx_no_date": 1,
+      "hba1c": 29,
+      "vfg": 29,
+      "insulin_negated": 27,
+      "insulin_in_med_list": 2,
+      "pregnancy_test_negative": 7,
+      "pregnancy_current": 1,
+      "study_none": 24,
+      "study_current": 2,
+      "study_past_dated": 3
+    },
+    "distinct_sentence_templates": 30
+  }
+}
