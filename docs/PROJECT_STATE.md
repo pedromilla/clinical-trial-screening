@@ -3,7 +3,7 @@
 Actualizado: 2026-12-16. Para retomar: leer este archivo, `git log --oneline`, `git status` y `docs/DECISION_LOG.md`.
 
 ## Etapa actual
-Etapas 0–9 cerradas en local; DEC-021 (objeción del médico) implementada. Falta una decisión de método del usuario y la autorización para cualquier push.
+Etapas 0–9 cerradas en local; DEC-021 (objeción del médico) implementada y DEC-022 (baseline) decidida. Solo falta la autorización para cualquier push.
 
 ## Etapas completadas
 | Etapa | Resultado | Commit |
@@ -20,7 +20,7 @@ Etapas 0–9 cerradas en local; DEC-021 (objeción del médico) implementada. Fa
 
 ## Decisiones relevantes
 DEC-001 arquitectura híbrida determinista · DEC-004 separación dev/test y congelamiento · DEC-013 métrica principal =
-descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato`.
+descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato` · DEC-022 negación posterior solo como sensibilidad.
 
 ## Pruebas ejecutadas (última corrida)
 - `pytest`: 222 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad).
@@ -31,12 +31,11 @@ descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v
   (etiqueta en ficha, lista y filtro) se verificaron en el navegador. La migración del registro conserva filas e ids.
 
 ## Problemas pendientes
-1. **Método (usuario):** ¿agregar la regla con negación posterior como segundo baseline formal?
-2. Medios abiertos de R4: criterios resueltos compactos, botón «Abrir ficha».
-3. Riesgo residual de PII: nombre de un pariente en minúscula sin disparador.
-4. Léxico: «glicada», «Pcte. masculino», «ensayos», «cursando N semanas» (sondas O03, O04, O06, O07).
-5. Los `no_candidato` objetados no aparecen en el filtro por defecto de la lista (posibles candidatos y revisar);
+1. Medios abiertos de R4: criterios resueltos compactos, botón «Abrir ficha».
+2. Riesgo residual de PII: nombre de un pariente en minúscula sin disparador.
+3. Léxico: «glicada», «Pcte. masculino», «ensayos», «cursando N semanas» (sondas O03, O04, O06, O07).
+4. Los `no_candidato` objetados no aparecen en el filtro por defecto de la lista (posibles candidatos y revisar);
    se ven con el filtro «Estado del aviso = objetado».
 
 ## Próximo paso
-Respuesta del usuario al punto 1; luego, si lo autoriza, publicar el repositorio (push) sin `data/`.
+Si el usuario lo autoriza, publicar el repositorio (push) sin `data/`; luego, los pendientes 1–4 según prioridad.
