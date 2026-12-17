@@ -1,18 +1,79 @@
-# No telemetry and no external calls. The bind address is not fixed here so the same file works on Streamlit
-# Community Cloud (DEC-025); local runs pass --server.address localhost (README, section 15).
+# No telemetry and no external calls: the font is served from app/static (OFL license there). The bind address is not
+# fixed here so the same file works on Streamlit Community Cloud (DEC-025); local runs pass --server.address localhost.
+# Colors (DEC-027) mirror app/theme.py; a unit test keeps both in step.
 [browser]
 gatherUsageStats = false
 
 [server]
 headless = true
+enableStaticServing = true
 
 [client]
-toolbarMode = "minimal"
+toolbarMode = "viewer"  # theme menu (System / Light / Dark) without developer options
 
 [theme]
-base = "light"
-primaryColor = "#1b64be"
+font = "Fira Sans Extra Condensed, Segoe UI, sans-serif"
+headingFont = "Fira Sans Extra Condensed, Segoe UI, sans-serif"
+baseFontSize = 16
+baseRadius = "0.5rem"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Fira Sans Extra Condensed"
+url = "app/static/fonts/FiraSansExtraCondensed-Regular.ttf"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Fira Sans Extra Condensed"
+url = "app/static/fonts/FiraSansExtraCondensed-Medium.ttf"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Fira Sans Extra Condensed"
+url = "app/static/fonts/FiraSansExtraCondensed-SemiBold.ttf"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Fira Sans Extra Condensed"
+url = "app/static/fonts/FiraSansExtraCondensed-Bold.ttf"
+weight = 700
+style = "normal"
+
+[theme.light]
+primaryColor = "#671E75"
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f4f6f8"
-textColor = "#191919"
-font = "sans serif"
+secondaryBackgroundColor = "#f6f4f9"
+textColor = "#1e1b26"
+linkColor = "#1c6fd2"
+borderColor = "#e4e0ea"
+dataframeHeaderBackgroundColor = "#f6f4f9"
+blueColor = "#307FE2"
+violetColor = "#671E75"
+redColor = "#E84040"
+greenColor = "#01773d"
+orangeColor = "#e7a226"
+yellowColor = "#e7a226"
+grayColor = "#7a8696"
+orangeTextColor = "#7a4f00"
+yellowTextColor = "#7a4f00"
+chartCategoricalColors = ["#307FE2", "#7f378d", "#E84040"]
+
+[theme.dark]
+primaryColor = "#984fa6"
+backgroundColor = "#14121a"
+secondaryBackgroundColor = "#1e1b27"
+textColor = "#ecebf1"
+linkColor = "#5599f3"
+borderColor = "#302b3b"
+dataframeHeaderBackgroundColor = "#1e1b27"
+blueColor = "#5599f3"
+violetColor = "#ae64bd"
+redColor = "#ef6660"
+greenColor = "#138b4a"
+orangeColor = "#d0901c"
+yellowColor = "#d0901c"
+grayColor = "#8b96a5"
+chartCategoricalColors = ["#5599f3", "#ae64bd", "#ef6660"]

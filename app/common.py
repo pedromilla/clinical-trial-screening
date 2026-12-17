@@ -1,6 +1,7 @@
-"""Shared UI helpers: data loading, labels, status badges and the fixed disclaimer."""
+"""Shared UI helpers: data loading, labels, the physician worklist frame and the fixed one-line disclaimer."""
 from __future__ import annotations
 
+import html
 import json
 import sqlite3
 import sys
@@ -8,6 +9,8 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+
+from theme import OUTCOME_ROLE, VERDICT, tokens, verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -24,26 +27,20 @@ REPORTS = ROOT / "reports"
 JUNIT = next((p for p in (REPORTS / "junit.xml", ROOT / "demo" / "junit.xml") if p.exists()), REPORTS / "junit.xml")
 
 OUTCOME = {
-    "posible_candidato": {"label": "Posible candidato", "icon": ":material/check_circle:", "color": "#0a7d1f", "bg": "#e6f4e9"},
-    "revisar": {"label": "Revisar", "icon": ":material/error:", "color": "#8a5a00", "bg": "#fff4d6"},
-    "no_candidato": {"label": "No candidato (preliminar)", "icon": ":material/do_not_disturb_on:", "color": "#4b5563", "bg": "#eef0f3"},
+    "posible_candidato": {"label": "Posible candidato", "icon": ":material/check_circle:", "md": "green"},
+    "revisar": {"label": "Revisar", "icon": ":material/help:", "md": "orange"},
+    "no_candidato": {"label": "No candidato (preliminar)", "icon": ":material/do_not_disturb_on:", "md": "gray"},
 }
 OBJECTED_LABEL = "objetado por el médico"
-STATUS = {
-    "cumple": "Cumple",
-    "no_cumple": "No cumple",
-    "sin_informacion": "Sin información",
-    "no_aplica": "No aplica",
-}
+STATUS = {"cumple": "Cumple", "no_cumple": "No cumple", "sin_informacion": "Sin información", "no_aplica": "No aplica"}
 # For exclusions «cumple» means the exclusion IS present: say it in words.
-EXCLUSION_STATUS = {
-    "cumple": "Exclusión presente",
-    "no_cumple": "Exclusión descartada",
-    "sin_informacion": "Sin información",
-    "no_aplica": "No aplica",
-}
+EXCLUSION_STATUS = {"cumple": "Exclusión presente", "no_cumple": "Exclusión descartada", "sin_informacion": "Sin información",
+                    "no_aplica": "No aplica"}
 STATUS_ICON = {"cumple": "✔", "no_cumple": "✖", "sin_informacion": "?", "no_aplica": "–"}
 PRIORITY = {"alta": "Alta · 1 dato pendiente", "media": "Media", "baja": "Baja · ≥ 3 pendientes"}
+# Short column names for the criteria map (table and charts).
+CRIT_COL = {"INC_AGE": "Edad", "INC_DX": "DM2 ≥ 1 año", "INC_HBA1C": "HbA1c", "EXC_PREG": "Embarazo", "EXC_RENAL": "Renal",
+            "EXC_INSULIN": "Insulina", "EXC_STUDY": "Otro estudio"}
 FLAGS = {
     "contradiction": "Evidencia contradictoria en la nota",
     "imprecise_date": "La fecha (mes o año) cruza el umbral",
@@ -76,20 +73,30 @@ FLAGS = {
     "date_relative": "Fecha relativa («hace N»)",
 }
 CRITERION_ORDER = ["INC_AGE", "INC_DX", "INC_HBA1C", "EXC_PREG", "EXC_RENAL", "EXC_INSULIN", "EXC_STUDY"]
+REVIEWED = ("acepta evaluar", "descartado")
+
+
+def notice_bar() -> None:
+    """Fixed one-line disclaimer (and the demo note) instead of stacked banners."""
+    t = tokens()
+    demo = ""
+    if DEMO:
+        run = (read("run_manifest.json") or {}).get("timestamp_utc", "")[:10]
+        demo = (f" &nbsp;·&nbsp; <b>Demo pública</b>: resultados precalculados el {run}; las decisiones que registres se borran "
+                "al reiniciar la app.")
+    st.markdown(
+        f"<div role='note' style='background:{t['bg2']};border:1px solid {t['border']};border-radius:8px;padding:6px 12px;"
+        f"font-size:0.92rem;color:{t['muted']};margin:-0.25rem 0 0.75rem'><b style='color:{t['text']}'>Preevaluación automática "
+        "sobre datos 100 % ficticios.</b> No es un diagnóstico ni una decisión: la elegibilidad la determina el equipo médico. "
+        f"Nunca contactar pacientes desde esta herramienta.{demo}</div>", unsafe_allow_html=True)
 
 
 def page_header(title: str, subtitle: str | None = None) -> None:
-    """Title plus the fixed, always-visible disclaimer."""
+    """Title, optional subtitle and the fixed disclaimer."""
     st.title(title)
     if subtitle:
         st.caption(subtitle)
-    st.info("**Preevaluación automática sobre datos 100 % ficticios.** No es un diagnóstico ni una decisión: "
-            "la elegibilidad la determina exclusivamente el equipo médico. Nunca contactar pacientes desde esta herramienta.",
-            icon=":material/info:")
-    if DEMO:
-        run = (read("run_manifest.json") or {}).get("timestamp_utc", "")[:10]
-        st.warning(f"**Demo pública con resultados precalculados** (procesados localmente el {run}). Las decisiones que "
-                   "registres son temporales: se borran cuando la app se reinicia.", icon=":material/science:")
+    notice_bar()
 
 
 @st.cache_resource
@@ -134,9 +141,6 @@ def require_outputs() -> list[dict]:
     return data
 
 
-def short_names() -> dict[str, str]:
-    return {c.id: c.short for c in protocol().criteria}
-
 
 def display_names() -> dict[str, str]:
     return {c.id: c.display for c in protocol().criteria}
@@ -151,6 +155,15 @@ def objections() -> dict[str, str]:
     return audit.objections(DB, protocol().version)
 
 
+def last_actions() -> dict[str, dict]:
+    """Latest physician event per note (notice creation excluded)."""
+    found: dict[str, dict] = {}
+    for ev in audit.history(DB):  # newest first
+        if ev["event"] != "notice_created":
+            found.setdefault(ev["nota_id"], ev)
+    return found
+
+
 def utc(ts: str) -> str:
     """ISO timestamp from the audit log as «AAAA-MM-DD hh:mm UTC»."""
     return f"{ts[:16].replace('T', ' ')} UTC"
@@ -162,34 +175,78 @@ def outcome_label(outcome: str, objected: bool) -> str:
     return f"{label} · {OBJECTED_LABEL}" if objected and outcome == "no_candidato" else label
 
 
+def review_state(status: str) -> str:
+    """Pendiente (no decision yet), Revisado (accepted or discarded) or Sin aviso (preliminary «No candidato»)."""
+    if status in REVIEWED:
+        return "Revisado"
+    return "Pendiente" if status in ("pendiente", "visto") else "Sin aviso"
+
+
 def worklist_frame(assessments: list[dict]) -> pd.DataFrame:
-    """One row per note for tables and filters (IDs and states only)."""
-    names = short_names()
+    """One row per note, in order of importance for the physician (IDs and states only)."""
     status = notice_status()
     objected = objections()
+    actions = last_actions()
     rank = {"posible_candidato": 0, "revisar": 1, "no_candidato": 2}
     prank = {"alta": 0, "media": 1, "baja": 2, None: 3}
+    group = {"pendiente": 0, "visto": 1, "acepta evaluar": 2, "descartado": 2}
     rows = []
     for a in assessments:
+        st_ = status.get(a["nota_id"], "sin aviso")
+        if a["outcome"] == "no_candidato":
+            st_ = "objetado" if a["nota_id"] in objected else "sin aviso"
+        results = {r["criterion_id"]: r for r in a["criteria"]}
+        last = actions.get(a["nota_id"])
         rows.append({
             "Código": a["paciente_id"],
             "Resultado": outcome_label(a["outcome"], a["nota_id"] in objected),
+            "Estado del aviso": st_,
+            "Revisión": review_state(st_),
+            "Última acción": last["ts_utc"][:16].replace("T", " ") if last else "—",
             "Prioridad": PRIORITY.get(a["review_priority"], "—"),
-            "Pendiente de revisión": ", ".join(names[c] for c in a["pending"]) or "—",
-            "Motivo de descarte": ", ".join(names[c] for c in a["failing"]) or "—",
-            "Estado del aviso": status.get(a["nota_id"], "sin aviso"),
+            "Pendiente de revisión": ", ".join(CRIT_COL[c] for c in a["pending"]) or "—",
+            "Motivo de descarte": ", ".join(CRIT_COL[c] for c in a["failing"]) or "—",
             "Médico": a["medico_id"],
+            **{f"_v_{cid}": verdict(results[cid]["criterion_type"], results[cid]["status"]) for cid in CRITERION_ORDER if cid in results},
             "_outcome": a["outcome"], "_rank": rank[a["outcome"]], "_prank": prank[a["review_priority"]],
-            "_nota": a["nota_id"], "_n_pending": len(a["pending"]),
+            "_group": group.get(st_, 3 if st_ == "sin aviso" else 4), "_nota": a["nota_id"], "_n_pending": len(a["pending"]),
         })
-    return pd.DataFrame(rows).sort_values(["_rank", "_prank", "_n_pending", "Código"]).reset_index(drop=True)
+    return (pd.DataFrame(rows).sort_values(["_group", "_rank", "_prank", "_n_pending", "Código"]).reset_index(drop=True))
 
 
-def outcome_badge(outcome: str) -> str:
-    o = OUTCOME[outcome]
-    return f"{o['icon']} **{o['label']}**"
+def criteria_map(df: pd.DataFrame) -> tuple:
+    """Styled table: one colored cell per criterion (✔ favorable, ✖ against, ? missing, – not applicable)."""
+    t = tokens()
+    cols = [CRIT_COL[c] for c in CRITERION_ORDER]
+    view = df.rename(columns={f"_v_{c}": CRIT_COL[c] for c in CRITERION_ORDER})
+    shown = view[["Código", "Resultado", "Revisión", "Estado del aviso", "Última acción", *cols, "Pendiente de revisión",
+                  "Motivo de descarte"]].copy()
+    for c in cols:
+        shown[c] = shown[c].map(lambda v: VERDICT[v][1])
+    role_of = {sym: role for role, sym in VERDICT.values()}
+
+    def cell(sym: str) -> str:
+        role = role_of.get(sym)
+        if role is None:
+            return ""
+        bg = t["na_bg"] if role == "na" else t[f"{role}_bg"]
+        fg = t["muted"] if role == "na" else t[f"{role}_text"]
+        return f"background-color:{bg};color:{fg};text-align:center;font-weight:600"
+
+    def outcome_cell(label: str) -> str:
+        key = next((k for k, o in OUTCOME.items() if label.startswith(o["label"])), None)
+        role = OUTCOME_ROLE.get(key or "", "neutral")
+        return f"color:{t[f'{role}_text']};font-weight:600"
+
+    def review_cell(v: str) -> str:
+        return {"Pendiente": "font-weight:600", "Revisado": f"color:{t['link']};font-weight:600"}.get(v, f"color:{t['muted']}")
+
+    styler = shown.style.map(cell, subset=cols).map(outcome_cell, subset=["Resultado"]).map(review_cell, subset=["Revisión"])
+    return styler, shown
 
 
-def status_text(ctype: str, status: str) -> str:
-    table = EXCLUSION_STATUS if ctype == "exclusion" else STATUS
-    return f"{STATUS_ICON[status]} {table[status]}"
+
+
+def esc(text: str) -> str:
+    """HTML-escape text placed inside markup."""
+    return html.escape(text or "")

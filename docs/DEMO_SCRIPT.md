@@ -2,16 +2,16 @@
 
 Preparación: `.venv\Scripts\python -m isec run` y luego
 `.venv\Scripts\python -m streamlit run app/Home.py --server.address localhost`.
-Navegador a 1440 px. Todos los datos son ficticios. Nunca mostrar `data/input/`.
+Navegador a 1440 px; la app parte en «Mis pacientes». Todos los datos son ficticios. Nunca mostrar `data/input/`.
 
 | Min | Pantalla | Qué mostrar | Frase clave |
 |---|---|---|---|
 | 0:00 | — | **Problema** | «Un candidato que el filtro descarta nunca llega al médico. Por eso este asistente prefiere decir “revisar” antes que descartar sin evidencia.» |
-| 0:30 | Resumen ejecutivo | 60 notas: 20 posibles candidatos, 12 por revisar, 28 no candidatos; 32 avisos; la revisión se reparte en 6 criterios | «Coordinación ve dónde se va el esfuerzo de revisión.» |
-| 1:00 | Lista de trabajo → PAC-301 | **Nota ficticia y extracción**: los 7 criterios con su estado | «Cada estado es texto e ícono, nunca solo color.» |
-| 1:40 | Ficha PAC-301 | **Evidencia textual**: cita literal frente a la lectura del motor; CIE-10 E11; el aviso de 39 palabras | «La cita es una subcadena exacta de la nota original; si no lo es, el criterio queda sin información.» |
-| 2:20 | Ficha PAC-301 | **Resultado**: «Acepto evaluar» queda registrado con su hora; un segundo clic no duplica el evento | «La decisión siempre es del médico, y queda trazada.» |
-| 2:50 | Ficha PAC-325 (NOTA-025, CA4) | **Caso que requiere revisión**: HbA1c sin información → `revisar`, prioridad alta, «Qué falta: HbA1c» | «La incertidumbre nunca se convierte en exclusión.» |
+| 0:30 | Coordinación → Resumen ejecutivo | 60 notas: 20 posibles candidatos, 12 por revisar, 28 no candidatos; 32 avisos; la revisión se reparte en 6 criterios | «Coordinación ve dónde se va el esfuerzo de revisión.» |
+| 1:00 | Mis pacientes · MED-05 → desplegar PAC-301 | **Nota ficticia y extracción**: los 7 criterios como chips ✔ ✖ ? – | «Cada estado es texto y símbolo, nunca solo color.» |
+| 1:40 | PAC-301 → «Citas literales» | **Evidencia textual**: cita literal frente a la lectura del motor; CIE-10 E11; el aviso de 39 palabras | «La cita es una subcadena exacta de la nota original; si no lo es, el criterio queda sin información.» |
+| 2:20 | PAC-301 → «Resumen y decisión» | **Resultado**: «Acepto evaluar» queda registrado con su hora; un segundo clic no duplica el evento; la tabla lo pasa a «Revisado» | «La decisión siempre es del médico, y queda trazada.» |
+| 2:50 | Mis pacientes · MED-06 → PAC-325 (NOTA-025, CA4) | **Caso que requiere revisión**: HbA1c sin información → `revisar`, prioridad alta, «Qué falta: HbA1c» | «La incertidumbre nunca se convierte en exclusión.» |
 | 3:30 | Desempeño | **Frente al baseline**: 0/10 frente a 5/10 candidatos descartados; matrices; cobertura con su contrapeso | «La regla simple descarta por “Test de embarazo negativo”: no entiende la negación posterior.» |
 | 4:10 | Desempeño → sondas | **Un error y su solución**: O01 «insulinoterapia» llevaba a `posible_candidato` en v1; v1.1 lo manda a `revisar` gracias a una salvaguarda por raíz léxica | «El 30/30 es plantillado; los errores reales salen de las sondas.» |
 | 4:40 | Privacidad y auditoría | 20 datos personales ocultados, 410/410 citas válidas, 0 fugas, registro append-only | «Nada sale de la máquina: sin red y sin IA externa.» En la demo pública: «El procesamiento fue local; aquí solo se muestran resultados ya protegidos.» |

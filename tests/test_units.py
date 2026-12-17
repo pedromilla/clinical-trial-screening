@@ -291,3 +291,38 @@ def test_export_writes_nothing_when_a_check_fails(tmp_path):
     assert ex.export(source, target, junit)["tests"] == 9
     assert 'hostname=""' in (target / "junit.xml").read_text(encoding="utf-8")
     assert sorted(p.name for p in (target / "output").iterdir()) == sorted(ex.FILES)
+
+
+# --------------------------------------------------------------------- app identity and wording (DEC-027)
+def _palette() -> dict:
+    """PALETTE literal from app/theme.py, read without importing streamlit."""
+    tree = ast.parse((ROOT / "app" / "theme.py").read_text(encoding="utf-8"))
+    node = next(n for n in tree.body if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", "") == "PALETTE")
+    return ast.literal_eval(node.value)
+
+
+@pytest.mark.unit
+def test_streamlit_theme_matches_app_palette_and_fonts_are_served_locally():
+    """config.toml and app/theme.py share the same colors; the font is self-hosted with its OFL license."""
+    import tomllib
+    cfg = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    pal = _palette()
+    keys = {"primaryColor": "primary", "backgroundColor": "bg", "secondaryBackgroundColor": "bg2", "textColor": "text",
+            "linkColor": "link", "borderColor": "border", "redColor": "red", "greenColor": "ok", "grayColor": "neutral"}
+    for mode in ("light", "dark"):
+        for key, token in keys.items():
+            assert cfg["theme"][mode][key].lower() == pal[mode][token].lower(), (mode, key)
+    assert cfg["server"]["enableStaticServing"] is True
+    for face in cfg["theme"]["fontFaces"]:
+        assert face["url"].startswith("app/static/") and not face["url"].startswith("http")
+        assert (ROOT / face["url"]).stat().st_size > 100_000, face["url"]
+    assert "SIL OPEN FONT LICENSE" in (ROOT / "app" / "static" / "fonts" / "OFL.txt").read_text(encoding="utf-8").upper()
+
+
+@pytest.mark.unit
+def test_app_text_avoids_authoritative_wording():
+    """The UI never calls a result an eligibility verdict (clinical-safety rule)."""
+    import re
+    banned = re.compile(r"\bapto\b|elegible confirmad|validad[oa] cl[ií]nicamente", re.IGNORECASE)
+    for src in (ROOT / "app").rglob("*.py"):
+        assert not banned.search(src.read_text(encoding="utf-8")), src.name

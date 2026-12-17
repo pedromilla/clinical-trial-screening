@@ -92,4 +92,8 @@ nuevo; un tipo de criterio nuevo requiere un extractor nuevo con sus pruebas.
 
 ## Tecnologías
 Python 3.11, pandas, pydantic 2, PyYAML, scikit-learn (solo métricas), Streamlit, Plotly, pytest.
+App (DEC-027): `app/Home.py` solo navega; `app/views/` tiene «Mis pacientes» (inicio del médico), la guía rápida
+y las 3 pantallas de coordinación; `app/theme.py` concentra la paleta claro/oscuro y los gráficos comunes, en
+espejo de `.streamlit/config.toml` (una prueba unitaria los compara). La tipografía se sirve desde
+`app/static/fonts/` con `server.enableStaticServing`.
 Sin GPU, sin servicios pagados, sin llamadas de red.

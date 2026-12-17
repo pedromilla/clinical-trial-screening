@@ -5,7 +5,7 @@ Actualizado: 2026-12-17. Para retomar: leer este archivo, `git log --oneline`, `
 ## Etapa actual
 Etapas 0–9 cerradas. Revisión contra el enunciado oficial: R1–R8 y CA1–CA7 cumplidos. Repositorio público y demo
 pública en https://clinical-trial-screening.streamlit.app/ con la instantánea de `demo/` (DEC-025). Revisión
-externa contrastada y aplicada (DEC-026).
+externa contrastada y aplicada (DEC-026). App rediseñada en torno al médico tratante (DEC-027).
 
 ## Etapas completadas
 | Etapa | Resultado | Commit |
@@ -21,28 +21,30 @@ externa contrastada y aplicada (DEC-026).
 | DEC-021 | El médico puede objetar un `no_candidato`; etiqueta permanente «objetado por el médico»; migración del registro a esquema v1 | `a4ada4b` |
 | Enunciado oficial | Costo en el README, CA2/CA3 con numeración oficial, sonda O01 para la defensa | `6567519` |
 | DEC-025 | Repositorio y demo públicos; modo demo con instantánea protegida | `bcf8a1e` |
-| DEC-026 | Revisión externa: exportador estricto, revisores sin terminal, enlace a la demo, derechos reservados | este hito |
+| DEC-026 | Revisión externa: exportador estricto, revisores sin terminal, enlace a la demo, derechos reservados | `5e0f12d` |
+| DEC-027 | App centrada en el médico: «Mis pacientes» de inicio, coordinación aparte, guía con glosario, paleta institucional claro/oscuro, fuente local | este hito |
 
 ## Decisiones relevantes
 DEC-001 arquitectura híbrida determinista · DEC-004 separación dev/test y congelamiento · DEC-013 métrica principal =
 descartes erróneos · DEC-018 minimización (no se persiste texto) · DEC-019 v1.1 post hoc · DEC-020 decisión del médico arriba y sin duplicados · DEC-021 objeción del médico a `no_candidato` · DEC-025 demo pública · DEC-026 revisión externa · DEC-022 negación posterior solo como sensibilidad · DEC-023 README en español · DEC-024 numeración oficial de CA.
 
 ## Pruebas ejecutadas (última corrida)
-- `pytest`: 234 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad, instantánea de la demo,
-  exportador). Sin el paquete: 221 passed y 13 skipped.
+- `pytest`: 236 passed (unitarias, 82 adversariales, aceptación CA1–CA7, privacidad, instantánea de la demo,
+  exportador, tema y vocabulario de la app). Sin el paquete: 223 passed y 13 skipped.
 - Pipeline: 60 notas → 20 posibles candidatos / 12 revisar / 28 no candidatos; 32 avisos (máx. 39 palabras); 0 fugas; 410/410 citas válidas.
 - Evaluación (30 etiquetadas): 0/10 descartes erróneos frente a 5/10 del baseline; macro-F1 1,00 frente a 0,39.
 - Sondas fuera de vocabulario: 11/16 en v1.1 (5 fallas hacia el lado seguro).
-- App: las 5 pantallas cargan; el registro de la decisión, el bloqueo de duplicados y la objeción de un `no_candidato`
-  (etiqueta en ficha, lista y filtro) se verificaron en el navegador. La migración del registro conserva filas e ids.
+- App (DEC-027): las 5 páginas cargan sin excepciones en modo claro, oscuro, a 375 px y en modo demo; marcar como
+  visto, el bloqueo de duplicados y la objeción se verificaron en el navegador (registro local restaurado después).
+  Las 4 fuentes se sirven desde localhost; ninguna solicitud sale a otro dominio.
 
 ## Problemas pendientes
-1. Medios abiertos de R4: criterios resueltos compactos, botón «Abrir ficha».
-2. Riesgo residual de PII: nombre de un pariente en minúscula sin disparador.
-3. Léxico: «glicada», «Pcte. masculino», «ensayos», «cursando N semanas» (sondas O03, O04, O06, O07).
-4. Los `no_candidato` objetados no aparecen en el filtro por defecto de la lista (posibles candidatos y revisar);
-   se ven con el filtro «Estado del aviso = objetado».
+1. Riesgo residual de PII: nombre de un pariente en minúscula sin disparador.
+2. Léxico: «glicada», «Pcte. masculino», «ensayos», «cursando N semanas» (sondas O03, O04, O06, O07).
+3. `ENTREGA.md` describe la demo verificada el 2026-12-17 antes del rediseño: volver a verificarla tras publicarlo.
+(Los pendientes de R4 «criterios compactos» y «Abrir ficha», y el filtro que ocultaba los objetados, quedan
+resueltos por DEC-027: chips por criterio, ficha desplegable y todos los pacientes en la lista.)
 
 ## Próximo paso
-Ensayar la demo y la pregunta del Build Day (`DEMO_SCRIPT.md`); luego, los pendientes 1–4 según prioridad.
+Ensayar la demo con el guion actualizado y la pregunta del Build Day (`DEMO_SCRIPT.md`); luego, los pendientes 1–3.
 Cualquier push requiere autorización explícita del usuario.

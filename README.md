@@ -37,14 +37,26 @@ Preevaluar cada nota frente a EST-01 y entregar una evaluación estructurada:
 Cada acción del médico (visto / acepta evaluar / descarta) queda en un registro append-only: solo se agregan
 eventos, nada se edita ni se borra. Un `no_candidato` no genera aviso, pero el médico puede **objetarlo**: el
 resultado del motor se mantiene y la nota queda marcada de forma permanente como «objetado por el médico» en
-la ficha y en la lista de trabajo (DEC-021).
+la ficha y en la tabla de «Mis pacientes» (DEC-021).
 
 ## 3. Usuarios finales
 
 | Usuario | Necesidades | Pantallas |
 |---|---|---|
-| Médico tratante | Cuáles de mis pacientes podrían calificar, por qué y qué falta; registrar una decisión en segundos | Lista de trabajo, Ficha de preevaluación |
+| Médico tratante | Cuáles de mis pacientes podrían calificar, por qué y qué falta; registrar una decisión en segundos | Mis pacientes (inicio), Guía rápida |
 | Coordinación del estudio | Volumen, dónde se concentra la revisión, qué tan seguro es el asistente frente a una regla simple, estado de la privacidad | Resumen ejecutivo, Desempeño del modelo, Privacidad y auditoría |
+
+**La app parte en «Mis pacientes» (DEC-027).** El médico elige su código y ve, en una sola página, sus pacientes
+ordenados por importancia: primero los avisos pendientes, luego los vistos, los decididos y al final los no
+candidatos. Cada paciente se despliega con la conclusión del motor, los 7 criterios (✔ a favor, ✖ en contra,
+? falta el dato, – no aplica), las citas literales, el historial y los botones de decisión. Al lado, dos gráficos
+resumen sus resultados y los criterios que los frenan; abajo, una tabla separa pendientes de revisados. Coordinación
+tiene su propia sección y la «Guía rápida» explica cómo leer cada gráfico, con un glosario.
+
+Identidad visual: colores institucionales de la clínica del desafío (azul real, morado y rojo) más neutros y colores
+de estado validados para daltonismo y contraste, en modo claro y oscuro (menú ⋮). El verde, ámbar y gris dicen lo
+que propone el motor; los azules y el morado, lo que hizo el médico; el rojo se reserva para errores graves. El
+color siempre va con texto o símbolo. Tipografía Fira Sans Extra Condensed, servida desde el propio repositorio.
 
 ## 4. Arquitectura
 
@@ -69,7 +81,8 @@ alternativas, FODA/TOWS y escenarios: [docs/STRATEGY.md](docs/STRATEGY.md).
 ## 5. Tecnologías y costo
 
 Python 3.11, pydantic 2 (modelos de salida), PyYAML (protocolo), pandas, scikit-learn (solo métricas),
-SQLite (registro de auditoría), Streamlit + Plotly (app) y pytest. Las versiones exactas están fijadas en
+SQLite (registro de auditoría), Streamlit + Plotly (app) y pytest. La tipografía Fira Sans Extra Condensed
+(licencia SIL OFL 1.1) se sirve desde `app/static/fonts/`: el navegador no consulta Google Fonts. Las versiones exactas están fijadas en
 `requirements-lock.txt`.
 
 No hay llamadas de red, servicios externos de IA ni descargas de modelos. La telemetría de Streamlit está
@@ -283,7 +296,8 @@ Para actualizar la instantánea después de un cambio:
 config/protocols/EST-01.yaml   criterios, umbrales, léxico, supuestos A1–A9
 src/isec/                      io, privacy, text, temporal, extractors, evidence, engine, notices,
                                audit, baseline, evaluation, pipeline, CLI
-app/                           Streamlit: Home + 5 pantallas (views/)
+app/                           Streamlit: Mis pacientes (inicio), guía rápida y 3 pantallas de coordinación (views/);
+                               theme.py (paleta y gráficos), static/fonts (tipografía OFL)
 tests/                         unitarias, adversariales (82 casos sintéticos), aceptación CA1–CA7
 tests/fixtures/                casos sintéticos y sondas fuera de vocabulario (nunca mezclados con el paquete original)
 docs/                          auditoría de datos, estrategia, arquitectura, decisiones, validación, ficha del modelo,
@@ -323,4 +337,5 @@ propietario del repositorio, que es responsable de cada commit. Cómo se usó:
 ## Derechos
 
 Código publicado solo para la evaluación del desafío. No tiene licencia de uso: todos los derechos
-reservados. Los datos del desafío no forman parte del repositorio.
+reservados. Los datos del desafío no forman parte del repositorio. Excepción: la tipografía de
+`app/static/fonts/` conserva su propia licencia (SIL Open Font License 1.1, en `OFL.txt`).

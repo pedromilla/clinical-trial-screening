@@ -74,5 +74,6 @@ posible candidato, con evidencia textual literal. Apoya al médico; nunca decide
 - DEC-022 baseline solo como sensibilidad; DEC-024 CA2 = citas y CA3 = datos personales (enunciado oficial).
 - Revisado contra el enunciado oficial: 100 % de lo mínimo.
 - DEC-025: repositorio y demo públicos (https://clinical-trial-screening.streamlit.app/, instantánea en `demo/`).
-- DEC-026: revisión externa aplicada (exportador estricto, revisores sin terminal). 234 pruebas en verde.
+- DEC-026: revisión externa aplicada (exportador estricto, revisores sin terminal).
+- DEC-027: app centrada en el médico («Mis pacientes» de inicio), paleta institucional claro/oscuro, fuente local. 236 pruebas.
 - Detalle vivo en `docs/PROJECT_STATE.md`; revisiones en `docs/REVIEW_LOG.md`.
