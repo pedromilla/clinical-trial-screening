@@ -5,6 +5,11 @@ estudio **EST-01** (diabetes tipo 2, CIE-10 E11). Para cada nota propone `posibl
 `no_candidato`, muestra la **frase literal** que respalda cada criterio y avisa al médico tratante. Apoya al
 médico y nunca decide por él. Nunca contacta pacientes.
 
+[![Abrir la demo en Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://clinical-trial-screening.streamlit.app/)
+
+**Demo pública:** https://clinical-trial-screening.streamlit.app/. Muestra resultados precalculados y protegidos (sección 15) y no requiere instalar
+nada. Si la app está en reposo, presiona el botón para activarla y espera a que cargue.
+
 > Todos los datos son sintéticos. ISEC es un prototipo para un desafío técnico. **No** tiene validación
 > clínica, y sus resultados en 30 notas etiquetadas no se pueden generalizar.
 
@@ -23,7 +28,8 @@ el médico nunca se entera de ese paciente y el error no se puede deshacer. Por 
 
 Preevaluar cada nota frente a EST-01 y entregar una evaluación estructurada:
 
-- siete criterios con estados `cumple` / `no_cumple` / `sin_informacion` (y `no_aplica` para embarazo);
+- siete criterios con estados `cumple` / `no_cumple` / `sin_informacion` (y `no_aplica` para embarazo en hombres o personas
+  mayores de 50 años, como define `criterios_EST-01.md` del paquete; DEC-002);
 - una cita literal y un motivo por criterio;
 - un resultado preliminar;
 - un aviso de 60 palabras o menos para el médico tratante, identificado solo con `PAC-###`.
@@ -116,8 +122,10 @@ La incertidumbre nunca se convierte en exclusión. Una cita no válida deja su c
 
 ## 8. Protección de datos
 
-- Los datos personales (nombres, RUT/RUN, teléfonos y correos, incluidas variantes ofuscadas y en minúscula)
-  se reemplazan por placeholders fijos **antes** de cualquier NLP.
+- Los datos personales (nombres, RUT/RUN, teléfonos y correos, incluidas variantes ofuscadas) se reemplazan
+  por placeholders fijos **antes** de cualquier NLP. Los nombres en minúscula se detectan solo después de una
+  palabra disparadora como «contacto:» (ver límites en la sección 13); la protección cubre los patrones y los
+  13 casos sintéticos probados, no es una anonimización universal.
 - Solo se guardan las citas validadas. Ni el texto original ni el texto protegido de la nota se escriben en
   disco.
 - Un escáner de fugas revisa cada JSON de salida, la base de auditoría y el log, en busca de los datos
@@ -242,7 +250,9 @@ py -3.11 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-lock.txt
 ```
 
-Copia el paquete del desafío en `data/input/`. Es de solo lectura y está fuera de git.
+Copia el paquete del desafío en `data/input/`. Es de solo lectura y está fuera de git. Sin el paquete,
+`pytest` corre igual, pero omite las 13 pruebas que lo necesitan (entre ellas las de aceptación CA1–CA7) y lo
+informa como `skipped`.
 
 ## 15. Ejecución local
 
@@ -258,12 +268,13 @@ vocabulario) y `scripts/profile_data.py` (perfil agregado de los datos).
 
 **Demo pública (Streamlit Community Cloud).** Archivo principal `app/Home.py`, Python 3.11. Sin una ejecución
 local, la app lee la instantánea de `demo/`, avisa que los resultados están precalculados y guarda las
-decisiones del médico solo hasta que la app se reinicia. Para actualizar la instantánea después de un cambio:
+decisiones del médico solo hasta que la app se reinicia. Publicada en https://clinical-trial-screening.streamlit.app/.
+Para actualizar la instantánea después de un cambio:
 
 ```powershell
 .venv\Scripts\python -m isec run
 .venv\Scripts\python -m pytest -q --junitxml=reports/junit.xml
-.venv\Scripts\python scripts/export_demo.py      # se niega a exportar si hay fugas o pruebas fallidas
+.venv\Scripts\python scripts/export_demo.py      # no escribe nada si hay fugas, pruebas fallidas u omitidas
 ```
 
 ## 16. Estructura del repositorio
@@ -289,8 +300,9 @@ propietario del repositorio, que es responsable de cada commit. Cómo se usó:
 - **Alcance:** el código, las pruebas y los documentos se redactaron con el asistente. Las decisiones de
   dominio están en `docs/DECISION_LOG.md`.
 - **Revisiones independientes:** agentes revisores de IA de solo lectura (`.claude/agents/`) hicieron cuatro
-  revisiones (datos, NLP clínico, privacidad, evaluación y UX). Sus hallazgos y cómo se resolvieron están en
-  `docs/REVIEW_LOG.md`.
+  revisiones (datos, NLP clínico, privacidad, evaluación y UX). Desde DEC-026 no tienen terminal ni pueden
+  leer las notas originales: el agente principal ejecuta las pruebas y les entrega solo resultados agregados.
+  Sus hallazgos, y los de una revisión externa, están en `docs/REVIEW_LOG.md`.
 - **El producto no envía datos clínicos a servicios de IA:** no hace llamadas de IA ni de red durante la
   ejecución. Las notas son ficticias.
 - **Cada afirmación comprobada:** cada métrica sale de código ejecutado y cada afirmación se verifica con una
@@ -307,3 +319,8 @@ propietario del repositorio, que es responsable de cada commit. Cómo se usó:
    protocolo.
 5. Integración con la ficha clínica mediante un flujo anonimizado de solo lectura; inicio de sesión único
    (SSO) y roles en la app.
+
+## Derechos
+
+Código publicado solo para la evaluación del desafío. No tiene licencia de uso: todos los derechos
+reservados. Los datos del desafío no forman parte del repositorio.

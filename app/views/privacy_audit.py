@@ -73,6 +73,7 @@ st.caption("Fecha, nota, resultado propuesto, estado del aviso y acción del mé
 hist = audit.history(DB)
 if hist:
     h = pd.DataFrame(hist)[["ts_utc", "nota_id", "paciente_id", "medico_id", "proposed_outcome", "event", "reason_code", "protocol_version"]]
+    h["ts_utc"] = h["ts_utc"].str[:16].str.replace("T", " ")
     h["event"] = h["event"].map(audit.ACTION_LABEL)
     h["proposed_outcome"] = h["proposed_outcome"].map(lambda x: OUTCOME[x]["label"])
     h["reason_code"] = h["reason_code"].map(lambda x: audit.REASONS.get(x) or "—")

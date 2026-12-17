@@ -235,3 +235,59 @@ def test_schema_rejects_bad_ids():
     with pytest.raises(Exception):
         make_note("x").model_copy(update={}).__class__(nota_id="N1", paciente_id="PAC-1", tipo_identificador=7,
                                                         sexo_biologico_codigo=1, medico_id="MED-01", texto="x")
+
+
+# ------------------------------------------------------------------ demo export (DEC-025)
+def _export_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("export_demo", ROOT / "scripts" / "export_demo.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _junit(skipped: int = 0, failures: int = 0, cases: range = range(1, 8)) -> str:
+    names = "".join(f'<testcase name="test_ca{n}_case" />' for n in cases)
+    return (f'<testsuites><testsuite errors="0" failures="{failures}" skipped="{skipped}" tests="9" '
+            f'hostname="pc-local">{names}</testsuite></testsuites>')
+
+
+def test_export_accepts_only_a_full_clean_test_run():
+    ex = _export_module()
+    assert ex.check_report(_junit()) == 9
+    for bad in (_junit(skipped=13), _junit(failures=1), _junit(cases=range(1, 7))):
+        with pytest.raises(ex.ExportRefused):
+            ex.check_report(bad)
+
+
+def test_export_refuses_personal_data_patterns_and_local_identifiers():
+    ex = _export_module()
+    ex.check_publishable("ok.json", '{"paciente_id": "PAC-301", "quote": "HbA1c 8,1 %"}')
+    for bad in ('{"x": "persona.ficticia@correo-inventado.cl"}', '{"protected_text": ""}', 'hostname="pc-local"',
+                '{"path": "C:/Users/someone/file"}'):
+        with pytest.raises(ex.ExportRefused):
+            ex.check_publishable("bad.json", bad)
+
+
+def test_export_writes_nothing_when_a_check_fails(tmp_path):
+    ex = _export_module()
+    source, target, junit = tmp_path / "out", tmp_path / "demo", tmp_path / "junit.xml"
+    source.mkdir()
+    for name in ex.FILES:
+        (source / name).write_text('{"run_id": "r"}', encoding="utf-8")
+    (source / "privacy_report.json").write_text('{"total_leaks": 0, "original_notes_found_in_outputs": 0}',
+                                                encoding="utf-8")
+    with pytest.raises(ex.ExportRefused, match="not found"):
+        ex.export(source, target, junit)
+    junit.write_text(_junit(skipped=13), encoding="utf-8")
+    with pytest.raises(ex.ExportRefused, match="full clean run"):
+        ex.export(source, target, junit)
+    junit.write_text(_junit(), encoding="utf-8")
+    (source / "notices.json").write_text('{"x": "persona.ficticia@correo-inventado.cl"}', encoding="utf-8")
+    with pytest.raises(ex.ExportRefused, match="notices.json"):
+        ex.export(source, target, junit)
+    assert not target.exists()
+    (source / "notices.json").write_text("[]", encoding="utf-8")
+    assert ex.export(source, target, junit)["tests"] == 9
+    assert 'hostname=""' in (target / "junit.xml").read_text(encoding="utf-8")
+    assert sorted(p.name for p in (target / "output").iterdir()) == sorted(ex.FILES)

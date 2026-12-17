@@ -72,6 +72,7 @@ posible candidato, con evidencia textual literal. Apoya al médico; nunca decide
 - Hitos 5–9: evaluación (0/10 descartes vs 5/10 baseline), app de 5 pantallas, R3/R4, README y docs.
 - DEC-021: el médico puede objetar un `no_candidato`; etiqueta permanente «objetado por el médico».
 - DEC-022 baseline solo como sensibilidad; DEC-024 CA2 = citas y CA3 = datos personales (enunciado oficial).
-- Revisado contra el enunciado oficial: 100 % de lo mínimo. 231 pruebas en verde.
-- DEC-025: repositorio y demo públicos (Streamlit Community Cloud, instantánea en `demo/`).
+- Revisado contra el enunciado oficial: 100 % de lo mínimo.
+- DEC-025: repositorio y demo públicos (https://clinical-trial-screening.streamlit.app/, instantánea en `demo/`).
+- DEC-026: revisión externa aplicada (exportador estricto, revisores sin terminal). 234 pruebas en verde.
 - Detalle vivo en `docs/PROJECT_STATE.md`; revisiones en `docs/REVIEW_LOG.md`.

@@ -17,6 +17,15 @@ if ev is None:
 S, B = ev["system"], ev["baseline"]
 SYS, BASE = "#257de0", "#f47230"  # categorical slots 1–2 (validated palette)
 
+
+def dec(x: float, sign: str = "") -> str:
+    """Two decimals with a decimal comma (es-CL)."""
+    return f"{x:{sign}.2f}".replace(".", ",")
+
+
+def ci(pair: list[float]) -> str:
+    return f"{dec(pair[0])}–{dec(pair[1])}"
+
 st.subheader(f"Candidatos descartados por error: asistente {S['false_discards_of_candidates']} de {S['candidates']} · "
              f"regla simple {B['false_discards_of_candidates']} de {B['candidates']}")
 st.caption("Métrica principal: un candidato descartado nunca llega al médico (error irreversible). "
@@ -24,9 +33,10 @@ st.caption("Métrica principal: un candidato descartado nunca llega al médico (
 
 c = st.columns(4)
 c[0].metric("Candidatos no descartados", f"{S['non_discard_recall']:.0%}", f"{(S['non_discard_recall'] - B['non_discard_recall']) * 100:+.0f} pp vs regla",
-            help=f"IC 95 % Wilson asistente {S['non_discard_recall_ci95']}; regla {B['non_discard_recall_ci95']}")
-c[1].metric("Exactitud (accuracy)", f"{S['accuracy']:.2f}", f"{S['accuracy'] - B['accuracy']:+.2f} vs regla", help=f"IC 95 % {S['accuracy_ci95']}")
-c[2].metric("Macro-F1 (promedio de las 3 clases)", f"{S['macro_f1']:.2f}", f"{S['macro_f1'] - B['macro_f1']:+.2f} vs regla")
+            help=f"IC 95 % Wilson: asistente {ci(S['non_discard_recall_ci95'])}; regla {ci(B['non_discard_recall_ci95'])}")
+c[1].metric("Exactitud (accuracy)", dec(S['accuracy']), f"{dec(S['accuracy'] - B['accuracy'], '+')} vs regla",
+            help=f"IC 95 % Wilson: asistente {ci(S['accuracy_ci95'])}; regla {ci(B['accuracy_ci95'])}")
+c[2].metric("Macro-F1 (promedio de las 3 clases)", dec(S['macro_f1']), f"{dec(S['macro_f1'] - B['macro_f1'], '+')} vs regla")
 c[3].metric("Notas enviadas a revisión", f"{S['review_rate']:.0%}", f"{(S['review_rate'] - B['review_rate']) * 100:+.0f} pp vs regla",
             delta_color="off", help="Contrapeso: más bajo significa menos carga para el médico, pero la regla lo logra aceptando notas no elegibles")
 st.info("n = 30, con notas muy plantilladas: estas cifras describen este paquete y **no** se generalizan. "
@@ -75,10 +85,10 @@ st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
 
 st.subheader("Acuerdo por criterio (asistente vs etiqueta)")
 dn = display_names()
-pc = pd.DataFrame([{"Criterio": dn[k], "Acuerdo": v["agreement"], "Discrepancias": len(v["mismatches"]),
+pc = pd.DataFrame([{"Criterio": dn[k], "Acuerdo": round(v["agreement"] * 100), "Discrepancias": len(v["mismatches"]),
                     "Notas con discrepancia": ", ".join(m["nota_id"] for m in v["mismatches"]) or "—"}
                    for k, v in ev["per_criterion"].items()])
-st.dataframe(pc, hide_index=True, use_container_width=True, column_config={"Acuerdo": st.column_config.ProgressColumn(min_value=0, max_value=1, format="%.2f")})
+st.dataframe(pc, hide_index=True, use_container_width=True, column_config={"Acuerdo": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d %%")})
 
 st.subheader("Errores")
 e1, e2 = st.columns(2)

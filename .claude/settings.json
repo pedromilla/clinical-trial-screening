@@ -6,7 +6,8 @@
   "permissions": {
     "deny": [
       "Edit(data/input/**)",
-      "Write(data/input/**)"
+      "Write(data/input/**)",
+      "Read(data/input/notas_clinicas.csv)"
     ]
   }
 }

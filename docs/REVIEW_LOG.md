@@ -77,3 +77,20 @@ R1–R8, CA1–CA7 y los cuatro puntos de «Suma si…» se cumplen. Brechas enc
 | El README no informaba el costo, que el enunciado pide como entregable | alto | Corregido: sección «Tecnologías y costo» con $0 por nota y tiempos medidos |
 | CA2 y CA3 numerados al revés del enunciado y del paquete; el README afirmaba seguir el enunciado | medio | Corregido (DEC-024): código, pruebas y documentos con la numeración oficial |
 | La pregunta del Build Day (una nota donde el asistente se equivoca) no tenía demostración preparada | medio | Corregido: sonda O01 en `DEMO_SCRIPT.md` y `scripts/run_probes.py --show O01` |
+
+## Revisión externa del repositorio público (2026-12-17)
+Un revisor externo leyó el código y la documentación publicados (sin el paquete ni la demo). Cada observación se
+contrastó con el código, `criterios_EST-01.md` y el enunciado antes de actuar (DEC-026).
+
+| Observación | Severidad | Verificación | Estado |
+|---|---|---|---|
+| `export_demo.py` copiaba antes de verificar y aceptaba un informe de pruebas ausente u omitido | alto | Cierto: sin el paquete, 13 pruebas se omiten (CA1–CA7 entre ellas) y el exportador las habría aceptado. La instantánea publicada era válida (231 pruebas, 0 omitidas) | Corregido: todo se verifica antes de escribir; 3 pruebas nuevas |
+| El README no tenía el enlace a la demo | alto | Cierto | Corregido: botón y URL al inicio; demo revisada (5 pantallas, 0 excepciones, 375 px sin desborde) |
+| `no_aplica` y el umbral de 50 años en embarazo no estarían respaldados | — | No aplica: `criterios_EST-01.md` lo define (criterio de exclusión 1 y los cuatro estados); las etiquetas usan `no_aplica` 22 veces (DEC-002) | README cita la fuente |
+| El escáner no busca nombres por su cuenta | medio | Cierto: depende de los valores que detecta el redactor; el límite ya estaba declarado y hay 13 casos sintéticos de datos personales | README precisa el alcance; un segundo detector (NER) sigue como mejora posible |
+| Los revisores «de solo lectura» tenían terminal | medio | Cierto: `disallowedTools` no limitaba los comandos | Corregido: sin terminal y con bloqueo de lectura de las notas originales |
+| `.claude/rules/privacy.md` decía que se persiste el texto protegido | medio | Cierto: contradecía DEC-018, el README y `models.py` | Corregido |
+| Sin CI, sin capturas, sin licencia | bajo | El enunciado no pide ninguno | Licencia: no se agrega (derechos reservados). CI y capturas: opcionales |
+
+Revisión de la demo desplegada: además, los decimales de Desempeño pasan a coma (es-CL), el acuerdo por criterio
+se muestra en porcentaje entero y la fecha del registro de auditoría queda como «AAAA-MM-DD hh:mm».

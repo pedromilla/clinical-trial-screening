@@ -85,8 +85,9 @@ nuevo; un tipo de criterio nuevo requiere un extractor nuevo con sus pruebas.
 - `logs/isec.log`: solo IDs, estados y conteos; filtro de logging que redacta patrones de PII.
 - Minimización (DEC-018): ni el texto original ni el protegido se escriben a disco; `assessments.json` guarda
   solo citas validadas, valores extraídos y estados. La app no lee `data/input/`.
-- Demo pública (DEC-025): `scripts/export_demo.py` copia a `demo/` las salidas protegidas que lee la app, solo si la
-  ejecución reportó 0 fugas y las pruebas pasaron. Sin `data/output/`, la app usa esa instantánea y un registro de
+- Demo pública (DEC-025): `scripts/export_demo.py` copia a `demo/` las salidas protegidas que lee la app. Antes de
+  escribir verifica todo: 0 fugas, informe de pytest más reciente que la ejecución, 0 fallas, errores u omitidas,
+  CA1–CA7 ejecutadas y ningún patrón de dato personal, texto de nota, host ni ruta local en lo que publica (DEC-026). Sin `data/output/`, la app usa esa instantánea y un registro de
   decisiones temporal.
 
 ## Tecnologías
