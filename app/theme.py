@@ -168,6 +168,8 @@ def chrome_css(section_active: bool = False) -> str:
     """App bar in the institutional purple with a royal-blue rule, the project name and white navigation (≥ 8:1).
 
     section_active marks the dropdown section as current when one of its pages is open (Streamlit does not).
+    stToolbarAction* are the Share/Fork/GitHub buttons Community Cloud adds (absent locally); their icons are
+    background images, so they need a filter instead of a color.
     """
     bar, rule = "#671E75", PALETTE["light"]["blue"]
     nav = "header[data-testid='stHeader']"
@@ -183,12 +185,15 @@ def chrome_css(section_active: bool = False) -> str:
 {nav} a[data-testid='stTopNavLink'],{nav} [data-testid='stTopNavSection']{{background:transparent}}
 {nav} a[data-testid='stTopNavLink'] span,{nav} [data-testid='stTopNavSection'],{nav} [data-testid='stTopNavSection'] p,
 {nav} [data-testid='stMainMenuButton'],{nav} [data-testid='stExpandSidebarButton'],
+{nav} [data-testid='stToolbarActionButton'] button,{nav} [data-testid='stToolbarActionButton'] button *,
 {nav} [data-testid='stExpandSidebarButton'] *{{color:rgba(255,255,255,.9)!important}}
 {nav} a[data-testid='stTopNavLink'][aria-current='page']{{background:rgba(255,255,255,.2)!important}}
 {nav} a[data-testid='stTopNavLink'][aria-current='page'] span{{color:#fff!important}}
 {nav} a[data-testid='stTopNavLink']:hover,{nav} [data-testid='stTopNavSection']:hover,
+{nav} [data-testid='stToolbarActionButton'] button:hover,
 {nav} [data-testid='stMainMenuButton']:hover,{nav} [data-testid='stExpandSidebarButton']:hover{{background:rgba(255,255,255,.14)!important}}
 {nav} svg{{fill:currentColor}}
+{nav} [data-testid='stToolbarActionButtonIcon']{{filter:brightness(0) invert(1);opacity:.9}}
 {section}
 @media (max-width:1180px){{{nav} nav[data-testid='stTopNav']::before{{display:none}}}}
 @media (max-width:640px){{[data-testid='stButtonGroup']>div{{flex-wrap:wrap;row-gap:4px}}
