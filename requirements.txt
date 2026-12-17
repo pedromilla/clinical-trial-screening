@@ -4,7 +4,7 @@ numpy>=1.26
 pydantic>=2.7,<3
 PyYAML>=6.0
 scikit-learn>=1.5
-streamlit>=1.40
+streamlit==1.68.0  # pinned: theme, local fonts and the app bar CSS are tested on this version
 plotly>=5.22
 # Tests
 pytest>=8.0

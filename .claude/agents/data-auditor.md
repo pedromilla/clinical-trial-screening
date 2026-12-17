@@ -14,7 +14,7 @@ Método (skill `data-audit`):
   y hashes de las notas te los entrega el agente principal como agregados calculados con un script.
 - No imprimas notas completas ni valores personales; para ver estructura enmascara letras y dígitos.
 - Verifica cifras, no las copies: contrasta los agregados recibidos con `docs/DATA_AUDIT.md`, con
-  `data/input_manifest.json` y con los archivos que sí puedes leer.
+  los hashes `inputs_sha256` de `demo/output/run_manifest.json` y con los archivos que sí puedes leer.
 - No repitas análisis que el prompt diga que ya hizo otro agente; enfócate en discrepancias.
 
 Salida (máximo 25 líneas), una fila por hallazgo:

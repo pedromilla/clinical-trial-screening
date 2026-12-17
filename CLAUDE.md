@@ -32,7 +32,7 @@ posible candidato, con evidencia textual literal. Apoya al médico; nunca decide
 ## Privacidad (detalle en `.claude/rules/privacy.md` y skill `privacy-by-design`)
 - Redactar PII antes de cualquier NLP. Ninguna PII en salidas, logs, reportes, avisos ni conversación.
 - Sin servicios externos de IA ni llamadas de red en tiempo de ejecución.
-- `data/input/` es de solo lectura y no se versiona; se versiona su hash (`data/input_manifest.json`).
+- `data/input/` es de solo lectura y no se versiona; se versionan sus hashes (`inputs_sha256` en `demo/output/run_manifest.json`).
 
 ## Evaluación (detalle en skill `model-evaluation`)
 - Desarrollo de reglas con las 30 notas SIN etiqueta (dev). Las 30 etiquetadas (test) solo evalúan.
