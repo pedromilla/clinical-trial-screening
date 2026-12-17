@@ -22,7 +22,7 @@ externa contrastada y aplicada (DEC-026). App rediseñada en torno al médico tr
 | Enunciado oficial | Costo en el README, CA2/CA3 con numeración oficial, sonda O01 para la defensa | `6567519` |
 | DEC-025 | Repositorio y demo públicos; modo demo con instantánea protegida | `bcf8a1e` |
 | DEC-026 | Revisión externa: exportador estricto, revisores sin terminal, enlace a la demo, derechos reservados | `5e0f12d` |
-| DEC-027 | App centrada en el médico: «Mis pacientes» de inicio, coordinación aparte, guía con glosario, paleta institucional claro/oscuro, fuente local | este hito |
+| DEC-027 | App centrada en el médico: «Mis pacientes» de inicio, «Panel del estudio» aparte, guía con glosario, paleta institucional claro/oscuro, barra superior con el nombre del proyecto, fuente local | `9758292` y este ajuste |
 
 ## Decisiones relevantes
 DEC-001 arquitectura híbrida determinista · DEC-004 separación dev/test y congelamiento · DEC-013 métrica principal =

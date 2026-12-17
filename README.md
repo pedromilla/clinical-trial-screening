@@ -44,14 +44,15 @@ la ficha y en la tabla de «Mis pacientes» (DEC-021).
 | Usuario | Necesidades | Pantallas |
 |---|---|---|
 | Médico tratante | Cuáles de mis pacientes podrían calificar, por qué y qué falta; registrar una decisión en segundos | Mis pacientes (inicio), Guía rápida |
-| Coordinación del estudio | Volumen, dónde se concentra la revisión, qué tan seguro es el asistente frente a una regla simple, estado de la privacidad | Resumen ejecutivo, Desempeño del modelo, Privacidad y auditoría |
+| Coordinación del estudio | Volumen, dónde se concentra la revisión, qué tan seguro es el asistente frente a una regla simple, estado de la privacidad | Panel del estudio: Resumen ejecutivo, Desempeño del modelo, Privacidad y auditoría |
 
 **La app parte en «Mis pacientes» (DEC-027).** El médico elige su código y ve, en una sola página, sus pacientes
 ordenados por importancia: primero los avisos pendientes, luego los vistos, los decididos y al final los no
 candidatos. Cada paciente se despliega con la conclusión del motor, los 7 criterios (✔ a favor, ✖ en contra,
 ? falta el dato, – no aplica), las citas literales, el historial y los botones de decisión. Al lado, dos gráficos
 resumen sus resultados y los criterios que los frenan; abajo, una tabla separa pendientes de revisados. Coordinación
-tiene su propia sección y la «Guía rápida» explica cómo leer cada gráfico, con un glosario.
+y evaluadores usan la sección «Panel del estudio», y la «Guía rápida» explica cómo leer cada gráfico, con un
+glosario. Una barra superior morada lleva el nombre del proyecto y la navegación.
 
 Identidad visual: colores institucionales de la clínica del desafío (azul real, morado y rojo) más neutros y colores
 de estado validados para daltonismo y contraste, en modo claro y oscuro (menú ⋮). El verde, ámbar y gris dicen lo
@@ -296,7 +297,7 @@ Para actualizar la instantánea después de un cambio:
 config/protocols/EST-01.yaml   criterios, umbrales, léxico, supuestos A1–A9
 src/isec/                      io, privacy, text, temporal, extractors, evidence, engine, notices,
                                audit, baseline, evaluation, pipeline, CLI
-app/                           Streamlit: Mis pacientes (inicio), guía rápida y 3 pantallas de coordinación (views/);
+app/                           Streamlit: Mis pacientes (inicio), guía rápida y las 3 del Panel del estudio (views/);
                                theme.py (paleta y gráficos), static/fonts (tipografía OFL)
 tests/                         unitarias, adversariales (82 casos sintéticos), aceptación CA1–CA7
 tests/fixtures/                casos sintéticos y sondas fuera de vocabulario (nunca mezclados con el paquete original)

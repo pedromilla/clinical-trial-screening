@@ -7,7 +7,7 @@ Navegador a 1440 px; la app parte en «Mis pacientes». Todos los datos son fict
 | Min | Pantalla | Qué mostrar | Frase clave |
 |---|---|---|---|
 | 0:00 | — | **Problema** | «Un candidato que el filtro descarta nunca llega al médico. Por eso este asistente prefiere decir “revisar” antes que descartar sin evidencia.» |
-| 0:30 | Coordinación → Resumen ejecutivo | 60 notas: 20 posibles candidatos, 12 por revisar, 28 no candidatos; 32 avisos; la revisión se reparte en 6 criterios | «Coordinación ve dónde se va el esfuerzo de revisión.» |
+| 0:30 | Panel del estudio → Resumen ejecutivo | 60 notas: 20 posibles candidatos, 12 por revisar, 28 no candidatos; 32 avisos; la revisión se reparte en 6 criterios | «Coordinación ve dónde se va el esfuerzo de revisión.» |
 | 1:00 | Mis pacientes · MED-05 → desplegar PAC-301 | **Nota ficticia y extracción**: los 7 criterios como chips ✔ ✖ ? – | «Cada estado es texto y símbolo, nunca solo color.» |
 | 1:40 | PAC-301 → «Citas literales» | **Evidencia textual**: cita literal frente a la lectura del motor; CIE-10 E11; el aviso de 39 palabras | «La cita es una subcadena exacta de la nota original; si no lo es, el criterio queda sin información.» |
 | 2:20 | PAC-301 → «Resumen y decisión» | **Resultado**: «Acepto evaluar» queda registrado con su hora; un segundo clic no duplica el evento; la tabla lo pasa a «Revisado» | «La decisión siempre es del médico, y queda trazada.» |

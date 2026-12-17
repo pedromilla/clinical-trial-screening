@@ -32,7 +32,8 @@ with left:
 5. **Sigue tu avance** en *Resumen de mis pacientes* y filtra por *Pendientes*, *Revisados* o *Sin aviso*.
 """)
 with right:
-    st.subheader("Coordinación del estudio")
+    st.subheader("Panel del estudio")
+    st.caption("Vista global de todos los médicos, para coordinación y evaluadores.")
     st.markdown("""
 - **Resumen ejecutivo**: cuántas notas llegan al médico, el resultado por médico, qué criterios frenan y cómo avanzan los
   avisos.

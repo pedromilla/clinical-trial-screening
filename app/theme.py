@@ -159,3 +159,38 @@ def chip(text: str, role: str, solid: bool = False) -> str:
         bg, fg = t.get(f"{role}_bg", t["bg2"]), t.get(f"{role}_text", t["text"])
     return (f"<span style='display:inline-block;background:{bg};color:{fg};border-radius:999px;padding:1px 9px;"
             f"margin:2px 4px 2px 0;font-size:0.9rem;white-space:nowrap'>{html.escape(text)}</span>")
+
+
+PROJECT = ("ISEC", "Inteligencia para la Selección en Ensayos Clínicos")
+
+
+def chrome_css(section_active: bool = False) -> str:
+    """App bar in the institutional purple with a royal-blue rule, the project name and white navigation (≥ 8:1).
+
+    section_active marks the dropdown section as current when one of its pages is open (Streamlit does not).
+    """
+    bar, rule = "#671E75", PALETTE["light"]["blue"]
+    nav = "header[data-testid='stHeader']"
+    section = (f"{nav} [data-testid='stTopNavSection']{{background:rgba(255,255,255,.2)!important}}"
+               f"{nav} [data-testid='stTopNavSection'] p{{color:#fff!important;font-weight:600}}") if section_active else ""
+    return f"""<style>
+{nav}{{background:{bar};box-shadow:inset 0 -3px 0 {rule}}}
+[data-testid='stMainBlockContainer']{{padding-top:4.75rem}}
+{nav} [data-testid='stToolbar']>div>div:first-child::after{{content:'{PROJECT[0]}';color:#fff;font-weight:700;
+  font-size:1.3rem;letter-spacing:.06em;padding:0 12px 0 16px;align-self:center;white-space:nowrap}}
+{nav} nav[data-testid='stTopNav']::before{{content:'{PROJECT[1]}';order:-1;align-self:center;white-space:nowrap;
+  color:rgba(255,255,255,.88);font-size:1rem;border-left:1px solid rgba(255,255,255,.4);padding:2px 22px 2px 12px}}
+{nav} a[data-testid='stTopNavLink'],{nav} [data-testid='stTopNavSection']{{background:transparent}}
+{nav} a[data-testid='stTopNavLink'] span,{nav} [data-testid='stTopNavSection'],{nav} [data-testid='stTopNavSection'] p,
+{nav} [data-testid='stMainMenuButton'],{nav} [data-testid='stExpandSidebarButton'],
+{nav} [data-testid='stExpandSidebarButton'] *{{color:rgba(255,255,255,.9)!important}}
+{nav} a[data-testid='stTopNavLink'][aria-current='page']{{background:rgba(255,255,255,.2)!important}}
+{nav} a[data-testid='stTopNavLink'][aria-current='page'] span{{color:#fff!important}}
+{nav} a[data-testid='stTopNavLink']:hover,{nav} [data-testid='stTopNavSection']:hover,
+{nav} [data-testid='stMainMenuButton']:hover,{nav} [data-testid='stExpandSidebarButton']:hover{{background:rgba(255,255,255,.14)!important}}
+{nav} svg{{fill:currentColor}}
+{section}
+@media (max-width:1180px){{{nav} nav[data-testid='stTopNav']::before{{display:none}}}}
+@media (max-width:640px){{[data-testid='stButtonGroup']>div{{flex-wrap:wrap;row-gap:4px}}
+  [data-testid='stMainBlockContainer']{{padding-top:4.5rem}}}}
+</style>"""
